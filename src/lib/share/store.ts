@@ -1,7 +1,7 @@
 // Short share links, stored in Neon Postgres (table `shares`, db/migrations/001_shares.sql).
 // Server only: it reads DATABASE_URL. The stored payload is the same compressed string a
 // #log= link carries, so a row is ~2.5 KB and decoding is shared with the no-database links.
-import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
+import { db } from "@/lib/db";
 import { decodeLog, encodeLog } from "./link";
 
 /** 8 characters of base62: ~47 bits, plenty for links people share by hand. */
@@ -17,15 +17,6 @@ export function newShareId(): string {
 export async function logHash(text: string): Promise<string> {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
   return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-let client: NeonQueryFunction<false, false> | null = null;
-/** Null when no database is configured (local dev: Neon's variables can't be pulled). */
-function db(): NeonQueryFunction<false, false> | null {
-  const url = process.env.DATABASE_URL;
-  if (!url) return null;
-  client ??= neon(url);
-  return client;
 }
 
 /**

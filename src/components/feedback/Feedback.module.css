@@ -1,0 +1,53 @@
+.form {
+  display: grid;
+  gap: 12px;
+  padding-block: 4px 8px;
+}
+.field {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.hint {
+  font-weight: 400;
+  color: var(--muted);
+}
+.input {
+  width: 100%;
+  box-sizing: border-box;
+  font: 14px/1.4 inherit;
+  font-family: inherit;
+  background: var(--panel);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.message {
+  min-height: 140px;
+  resize: vertical;
+}
+.count {
+  justify-self: end;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+/* The honeypot: off screen for people, still in the form for bots. */
+.trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.thanks {
+  margin: 8px 0 12px;
+  font-size: 15px;
+}

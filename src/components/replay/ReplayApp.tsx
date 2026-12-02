@@ -17,6 +17,7 @@ import {
   useReplayKeyboard,
   useShareLink,
 } from "./hooks";
+import { FeedbackButton } from "@/components/feedback/FeedbackButton";
 import { SaveButton, ShareButton } from "./ShareSave";
 import { ParserReport } from "./ParserReport";
 import { PasteDialog } from "./PasteDialog";
@@ -108,6 +109,7 @@ export function ReplayApp({ shared }: { shared?: SharedInit } = {}) {
           )}
           {replay && <SaveButton />}
           {replay && <ShareButton />}
+          <FeedbackButton />
           <button
             type="button"
             className="btn btn-primary"

@@ -36,6 +36,8 @@ export function useReplayKeyboard() {
       const s = usePlayback.getState();
       if (!s.replay || s.sheet || e.metaKey || e.ctrlKey || e.altKey) return;
       if (isTypingTarget(e.target)) return;
+      // A dialog that isn't one of the store's sheets (Feedback) owns its keys too.
+      if (e.target instanceof HTMLElement && e.target.closest('[role="dialog"]')) return;
       const last = s.replay.steps.length - 1;
       switch (e.key) {
         case "ArrowLeft":

@@ -230,14 +230,15 @@
     transform: translateY(calc(var(--dy) * -1)) scale(0.94);
   }
 }
-/* Drawn cards come from the deck side: each fades in sliding right to left, one after another. */
+/* Drawn cards come from the deck side: each fades in sliding right to left, one after another.
+   Quick and capped: the stagger stops growing after 5 cards, so a 7–8 card draw is done in ~0.4s. */
 .pick[data-kind="drew"] {
-  animation: drawIn 0.34s ease-out both;
-  animation-delay: calc(var(--i, 0) * 70ms);
+  animation: drawIn 0.2s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  animation-delay: calc(min(var(--i, 0), 5) * 40ms);
 }
 @keyframes drawIn {
   from {
     opacity: 0;
-    transform: translateX(90%);
+    transform: translateX(60%);
   }
 }
