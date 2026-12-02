@@ -6,6 +6,7 @@ import {
   limitlessUrls,
   lookupCardImage,
   LOOKUP_FAILED,
+  plainText,
   resolveCardImage,
   RETRY_DELAYS_MS,
   tcgdexCardId,
@@ -501,5 +502,16 @@ describe("TCGdex busy (503): retries, and a failure isn't 'no art'", () => {
     expect(await lookupCardImage("Nothing", [], "sv9_56")).toBeNull();
     const byId = f.mock.calls.filter(([u]) => String(u).includes("/cards/sv09-056"));
     expect(byId).toHaveLength(1);
+  });
+});
+
+describe("plainText (attack effects)", () => {
+  it("keeps the words of TCGdex's Energy-symbol markup", () => {
+    expect(
+      plainText(
+        'This attack does 50 damage for each <span class="energy-symbol Fire" title="Fire">Fire</span> Energy.',
+      ),
+    ).toBe("This attack does 50 damage for each Fire Energy.");
+    expect(plainText("Plain &amp; simple")).toBe("Plain & simple");
   });
 });

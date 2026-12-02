@@ -4,7 +4,8 @@ import { useMemo, type ReactNode } from "react";
 import { gameStats, type PlayerStats } from "@/lib/replay";
 import { usePlayback } from "@/stores/playback";
 import { Sheet } from "./Sheet";
-import { colorOf } from "./view";
+import { CardArt } from "./CardArt";
+import { bestCardLine, colorOf } from "./view";
 import styles from "./StatsSheet.module.css";
 
 interface Row {
@@ -72,6 +73,44 @@ export function StatsSheet() {
             ? `${stats.winner} wins · ${REASON[stats.winReason]}`
             : "No winner recorded"}
         </p>
+        <h3 className={styles.h}>Best performing card</h3>
+        <div className={styles.best}>
+          {stats.best.map((b, i) => {
+            const player = stats.players[i]!.player;
+            return (
+              <div
+                key={player}
+                className={styles.bestCard}
+                data-testid="best-card"
+                data-player={player}
+                data-c={colorOf(replay, player)}
+              >
+                {b ? (
+                  <>
+                    <span className={styles.bestArt}>
+                      <CardArt
+                        name={b.pokemon}
+                        size="thumb"
+                        fill
+                        fallback={<span className={styles.bestFb}>{b.pokemon}</span>}
+                      />
+                    </span>
+                    <div className={styles.bestText}>
+                      <span className={styles.bestPlayer}>{player}</span>
+                      <b className={styles.bestName}>{b.pokemon}</b>
+                      <span className={styles.bestLine}>{bestCardLine(b)}</span>
+                      {b.topAttack ? (
+                        <span className={styles.bestLine}>Mostly {b.topAttack}</span>
+                      ) : null}
+                    </div>
+                  </>
+                ) : (
+                  <p className={styles.none}>{player}: none</p>
+                )}
+              </div>
+            );
+          })}
+        </div>
         <div className={styles.tableWrap}>
           <table className={styles.table}>
             <thead>

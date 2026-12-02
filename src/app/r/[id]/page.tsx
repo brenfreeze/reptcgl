@@ -1,18 +1,25 @@
 import type { Metadata } from "next";
-import { cacheLife } from "next/cache";
 import { Suspense } from "react";
 import { ReplayApp } from "@/components/replay/ReplayApp";
-import { readShare } from "@/lib/share/store";
+import { sharedLog, shareSummary } from "@/lib/share/summary";
 
-export const metadata: Metadata = { title: "Shared replay · reptcgl" };
-
-/** A stored log never changes, so a found one is cached for good; a miss only briefly. */
-async function sharedLog(id: string): Promise<string | null> {
-  "use cache";
-  const text = await readShare(id); // throws on a database error: never cached
-  if (text === null) cacheLife("minutes");
-  else cacheLife("max");
-  return text;
+/** Title, description and link preview for a stored replay (the image is opengraph-image.tsx). */
+export async function generateMetadata({ params }: PageProps<"/r/[id]">): Promise<Metadata> {
+  const { id } = await params;
+  const s = await shareSummary(id);
+  if (!s) return { title: "Replay not found · reptcgl", robots: { index: false } };
+  const [p1, p2] = s.players;
+  const title = `${p1} vs ${p2}`;
+  const result = s.winner ? `${s.winner} wins in ${s.turns} turns.` : `${s.turns} turns.`;
+  const best = s.best.flatMap((b) => (b ? [`${b.pokemon} (${b.player})`] : [])).join(" and ");
+  const description = `${result}${best ? ` Best cards: ${best}.` : ""} Replay the Pokémon TCG Live match step by step.`;
+  return {
+    title: `${title} · reptcgl`,
+    description,
+    alternates: { canonical: `/r/${id}` },
+    openGraph: { title, description, url: `/r/${id}`, type: "website", siteName: "reptcgl" },
+    twitter: { card: "summary_large_image", title, description },
+  };
 }
 
 async function Shared({ params }: { params: Promise<{ id: string }> }) {

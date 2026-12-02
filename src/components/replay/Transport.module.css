@@ -15,6 +15,9 @@
   cursor: pointer;
   touch-action: none;
   overflow: hidden;
+  /* Dragging across it must not select the turn labels ("T1", "T2"…). */
+  -webkit-user-select: none;
+  user-select: none;
 }
 .seg {
   container-type: inline-size;

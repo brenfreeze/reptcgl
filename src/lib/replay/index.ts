@@ -16,4 +16,4 @@ export { cardsInPlay, DECK_SIZE, deckCount } from "./derived";
 export { chanceAtLeastOne, MAX_COPIES, readPlayer, visibleCards } from "./predict";
 export type { CardRead, PlayerRead } from "./predict";
 export { gameStats } from "./stats";
-export type { GameStats, PlayerStats } from "./stats";
+export type { BestCard, GameStats, PlayerStats } from "./stats";

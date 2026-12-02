@@ -29,8 +29,29 @@ export interface PlayerStats {
   mostUsedAttack: { name: string; count: number } | null;
 }
 
+/**
+ * A player's best performing card: the Pokémon (by name) whose attacks did the most. Each Knock
+ * Out (and the Prize cards it gives) is credited to the last attack this turn by the other side.
+ * A player who never attacked gets the Pokémon that used Abilities most, else their last Active.
+ */
+export interface BestCard {
+  player: PlayerId;
+  pokemon: string;
+  /** Why this card: it attacked, it used Abilities, or it was simply in the Active Spot. */
+  basis: "attacks" | "abilities" | "active";
+  prizes: number;
+  knockOuts: number;
+  damage: number;
+  attacks: number;
+  abilities: number;
+  /** Its attack used most (ties: the first used). */
+  topAttack: string | null;
+}
+
 export interface GameStats {
   players: [PlayerStats, PlayerStats];
+  /** Best performing card per player, in `players` order. */
+  best: [BestCard | null, BestCard | null];
   winner: PlayerId | null;
   winReason: "prizes" | "concede" | "other" | null;
   totalTurns: number;
@@ -121,6 +142,134 @@ function playerStats(replay: Replay, player: PlayerId, last: number): PlayerStat
   return s;
 }
 
+interface Tally {
+  prizes: number;
+  knockOuts: number;
+  damage: number;
+  attacks: number;
+  abilities: number;
+  moves: Map<string, number>;
+  first: number;
+}
+
+/** Best performing card per player over steps 0..last (see BestCard). */
+function bestCards(replay: Replay, last: number): Map<PlayerId, BestCard | null> {
+  const byPlayer = new Map<PlayerId, Map<string, Tally>>(replay.players.map((p) => [p, new Map()]));
+  const tally = (player: PlayerId, pokemon: string, at: number): Tally | null => {
+    const m = byPlayer.get(player);
+    if (!m) return null;
+    let t = m.get(pokemon);
+    if (!t) {
+      t = {
+        prizes: 0,
+        knockOuts: 0,
+        damage: 0,
+        attacks: 0,
+        abilities: 0,
+        moves: new Map(),
+        first: at,
+      };
+      m.set(pokemon, t);
+    }
+    return t;
+  };
+  // The attack whose Knock Outs and Prize cards are being credited (reset each turn).
+  let credit: { player: PlayerId; pokemon: string } | null = null;
+  for (let i = 0; i <= last; i++) {
+    const a = replay.steps[i]?.action;
+    if (!a) continue;
+    switch (a.type) {
+      case "turnStart":
+        credit = null;
+        break;
+      case "attack": {
+        const t = tally(a.player, a.attacker, i);
+        if (!t) break;
+        t.attacks++;
+        t.damage += Math.max(0, a.damage);
+        t.moves.set(a.attack, (t.moves.get(a.attack) ?? 0) + 1);
+        credit = { player: a.player, pokemon: a.attacker };
+        break;
+      }
+      case "ability": {
+        const t = tally(a.player, a.pokemon, i);
+        if (t) t.abilities++;
+        break;
+      }
+      case "knockOut":
+        if (credit && a.owner !== credit.player) {
+          const t = tally(credit.player, credit.pokemon, i);
+          if (t) t.knockOuts++;
+        }
+        break;
+      case "takePrize":
+        if (credit && a.player === credit.player) {
+          const t = tally(credit.player, credit.pokemon, i);
+          if (t) t.prizes += a.count;
+        }
+        break;
+      default:
+        break;
+    }
+  }
+
+  const out = new Map<PlayerId, BestCard | null>();
+  for (const player of replay.players) {
+    const rows = [...(byPlayer.get(player) ?? new Map<string, Tally>())];
+    const top = (moves: Map<string, number>) =>
+      [...moves].sort((x, y) => y[1] - x[1])[0]?.[0] ?? null;
+    const card = (pokemon: string, t: Tally, basis: BestCard["basis"]): BestCard => ({
+      player,
+      pokemon,
+      basis,
+      prizes: t.prizes,
+      knockOuts: t.knockOuts,
+      damage: t.damage,
+      attacks: t.attacks,
+      abilities: t.abilities,
+      topAttack: top(t.moves),
+    });
+    const attackers = rows
+      .filter(([, t]) => t.attacks > 0)
+      .sort(
+        ([, x], [, y]) =>
+          y.prizes - x.prizes ||
+          y.knockOuts - x.knockOuts ||
+          y.damage - x.damage ||
+          y.attacks - x.attacks ||
+          x.first - y.first,
+      );
+    const users = rows
+      .filter(([, t]) => t.abilities > 0)
+      .sort(([, x], [, y]) => y.abilities - x.abilities || x.first - y.first);
+    const [name, t] = attackers[0] ?? users[0] ?? [];
+    if (name && t) {
+      out.set(player, card(name, t, attackers[0] ? "attacks" : "abilities"));
+      continue;
+    }
+    const active = replay.steps[last]?.state.players[player]?.active?.name;
+    out.set(
+      player,
+      active
+        ? card(
+            active,
+            {
+              prizes: 0,
+              knockOuts: 0,
+              damage: 0,
+              attacks: 0,
+              abilities: 0,
+              moves: new Map(),
+              first: 0,
+            },
+            "active",
+          )
+        : null,
+    );
+  }
+  return out;
+}
+
 /** Stats over steps 0..upTo (default: the whole game). Never throws. */
 export function gameStats(replay: Replay, upTo = replay.steps.length - 1): GameStats {
   const last = Math.min(replay.steps.length - 1, Math.max(0, Math.trunc(upTo) || 0));
@@ -137,8 +286,10 @@ export function gameStats(replay: Replay, upTo = replay.steps.length - 1): GameS
     const won = state?.players[winner];
     winReason = conceded ? "concede" : won && won.prizesLeft === 0 ? "prizes" : "other";
   }
+  const best = bestCards(replay, last);
   return {
     players,
+    best: [best.get(a) ?? null, best.get(b) ?? null],
     winner,
     winReason,
     totalTurns: players[0].turns + players[1].turns,

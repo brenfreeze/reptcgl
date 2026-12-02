@@ -80,6 +80,15 @@ interface CardDetail {
   attacks: CardAttack[];
 }
 
+export const plainText = (html: string): string =>
+  html
+    .replace(/<[^>]*>/g, "")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+
 const withAttacks = (d: CardDetail) => (d.attacks.length ? { attacks: d.attacks } : {});
 
 const TRAINER_TYPES: readonly TrainerType[] = ["Supporter", "Item", "Tool", "Stadium"];
@@ -109,8 +118,10 @@ function toDetail(cardId: string, d: RawCard): CardDetail {
     category,
     trainerType: TRAINER_TYPES.find((t) => t === d.trainerType) ?? null,
     moves,
+    // Newer sets mark Energy symbols up as HTML (<span class="energy-symbol Fire">Fire</span>):
+    // keep the words.
     attacks: (d.attacks ?? []).flatMap((a) =>
-      a.name && a.effect ? [{ name: a.name, effect: a.effect }] : [],
+      a.name && a.effect ? [{ name: a.name, effect: plainText(a.effect) }] : [],
     ),
   };
 }

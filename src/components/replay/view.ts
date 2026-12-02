@@ -1,5 +1,5 @@
 // Pure view helpers shared by the replay components (no React). Ported from the prototype UI.
-import type { Action, PlayerId, Pokemon, Replay, Step } from "@/lib/replay";
+import type { Action, BestCard, PlayerId, Pokemon, Replay, Step } from "@/lib/replay";
 import { UNKNOWN_CARD } from "@/lib/replay";
 
 export type PlayerColor = "p1" | "p2";
@@ -72,6 +72,21 @@ export function pokemonTooltip(mon: Pokemon): string {
     mon.tools.length ? `Tool: ${mon.tools.join(", ")}` : "",
     mon.evolvedFrom.length ? `Evolved from ${mon.evolvedFrom.join(" → ")}` : "",
     mon.conditions.join(", "),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+/** What a best performing card did, for the match results and the share image. */
+export function bestCardLine(b: BestCard): string {
+  if (b.basis === "abilities") return `Used its Ability ${b.abilities}×`;
+  if (b.basis === "active") return "In the Active Spot at the end";
+  return [
+    b.prizes ? plural(b.prizes, "Prize card") : "",
+    b.knockOuts ? plural(b.knockOuts, "KO") : "",
+    `${b.damage} damage`,
   ]
     .filter(Boolean)
     .join(" · ");

@@ -238,3 +238,25 @@ describe("Energy orb sprite", () => {
     expect(orbStyle("plasma")).toBeUndefined();
   });
 });
+
+describe("bestCardLine", () => {
+  it("says what the card did", async () => {
+    const { bestCardLine } = await import("@/components/replay/view");
+    const base = {
+      player: "A",
+      pokemon: "X",
+      knockOuts: 0,
+      prizes: 0,
+      damage: 0,
+      attacks: 0,
+      abilities: 0,
+      topAttack: null,
+    };
+    expect(bestCardLine({ ...base, basis: "attacks", prizes: 1, knockOuts: 1, damage: 90 })).toBe(
+      "1 Prize card · 1 KO · 90 damage",
+    );
+    expect(bestCardLine({ ...base, basis: "attacks", damage: 30 })).toBe("30 damage");
+    expect(bestCardLine({ ...base, basis: "abilities", abilities: 3 })).toBe("Used its Ability 3×");
+    expect(bestCardLine({ ...base, basis: "active" })).toBe("In the Active Spot at the end");
+  });
+});

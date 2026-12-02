@@ -97,3 +97,41 @@ describe("gameStats: edge cases", () => {
     expect(g.players[0].mostUsedAttack).toBeNull();
   });
 });
+
+describe("best performing card", () => {
+  it("credits Knock Outs and Prize cards to the attacking Pokémon (sample-battle)", () => {
+    const g = gameStats(fixture("sample-battle"));
+    expect(g.best[0]).toMatchObject({
+      player: "TidePool88",
+      pokemon: "Iron Hands ex",
+      basis: "attacks",
+      prizes: 2,
+      knockOuts: 1,
+      damage: 120,
+      topAttack: "Amp You Very Much",
+    });
+    expect(g.best[1]).toMatchObject({
+      player: "Rowan_K",
+      pokemon: "Charizard ex",
+      prizes: 6,
+      knockOuts: 3,
+      damage: 750,
+    });
+  });
+
+  it("ranks by Prize cards first (real-001: Mega Lucario ex, Dragapult ex)", () => {
+    const g = gameStats(fixture("real-001"));
+    expect(g.best.map((b) => [b?.pokemon, b?.prizes, b?.knockOuts])).toEqual([
+      ["Mega Lucario ex", 5, 4],
+      ["Dragapult ex", 6, 3],
+    ]);
+  });
+
+  it("falls back to Ability use, then the Active Pokémon, before anyone attacks", () => {
+    const r = fixture("real-001");
+    const firstAttack = r.steps.findIndex((s) => s.action.type === "attack");
+    const g = gameStats(r, firstAttack - 1);
+    for (const b of g.best) expect(b?.basis).toMatch(/abilities|active/);
+    expect(gameStats(r, 0).best.every((b) => b === null || b.basis === "active")).toBe(true);
+  });
+});

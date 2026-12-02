@@ -460,3 +460,26 @@ test("attached Basic Energy shows its type's orb from the sprite", async ({ page
   // The sprite is served by the app.
   expect((await page.request.get("/energy-sprite.webp")).ok()).toBe(true);
 });
+
+test("the match stats show each player's best performing card", async ({ page }) => {
+  await load(page);
+  await page.keyboard.press("End");
+  await page.getByRole("button", { name: "Match stats" }).click();
+  const best = page.getByTestId("best-card");
+  await expect(best).toHaveCount(2);
+  await expect(best.filter({ hasText: "PedroMZFC" })).toContainText("Mega Lucario ex");
+  await expect(best.filter({ hasText: "brenfreeze" })).toContainText("Dragapult ex");
+  await expect(best.filter({ hasText: "brenfreeze" })).toContainText("6 Prize cards");
+});
+
+test("dragging the seekbar doesn't select its turn labels", async ({ page }) => {
+  await load(page);
+  const strip = page.getByRole("slider", { name: "Replay position" });
+  expect(await strip.evaluate((e) => getComputedStyle(e).userSelect)).toBe("none");
+  const box = (await strip.boundingBox())!;
+  await page.mouse.move(box.x + 5, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width - 5, box.y + box.height / 2, { steps: 8 });
+  await page.mouse.up();
+  expect(await page.evaluate(() => String(window.getSelection()))).toBe("");
+});

@@ -20,9 +20,19 @@ const jetbrains = JetBrains_Mono({
   weight: ["400", "500", "600"],
 });
 
+// Absolute URLs for link previews: the production domain on Vercel, localhost otherwise.
+const site = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : "http://localhost:3000";
+
+const description = "Paste a Pokémon TCG Live battle log and replay the match step by step.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(site),
   title: "reptcgl",
-  description: "Paste a Pokémon TCG Live battle log and replay the match step by step.",
+  description,
+  openGraph: { title: "reptcgl", description, siteName: "reptcgl", type: "website", url: "/" },
+  twitter: { card: "summary_large_image", title: "reptcgl", description },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -163,3 +163,35 @@ test("an unknown short link says so in the paste dialog", async ({ page }) => {
     await expect(dialog.getByRole("alert")).toContainText("doesn't exist");
   }
 });
+
+test("a stored replay has link-preview tags and a generated image", async ({ page }) => {
+  await load(page);
+  await expect(page).toHaveURL(SHORT);
+  const url = page.url();
+  // Crawlers get the metadata in the HTML (no streaming).
+  const html = await (
+    await page.request.get(url, { headers: { "user-agent": "Twitterbot/1.0" } })
+  ).text();
+  expect(html).toContain('<meta property="og:title" content="PedroMZFC vs brenfreeze"');
+  expect(html).toMatch(
+    /<meta property="og:description" content="brenfreeze wins in \d+ turns\. Best cards: Mega Lucario ex \(PedroMZFC\) and Dragapult ex \(brenfreeze\)\./,
+  );
+  expect(html).toContain('<meta name="twitter:card" content="summary_large_image"');
+  const image = /<meta property="og:image" content="[^"]*?(\/r\/\w+\/opengraph-image[^"]*)"/.exec(
+    html,
+  )?.[1];
+  expect(image).toBeTruthy();
+  const res = await page.request.get(image!.replace(/&amp;/g, "&"));
+  expect(res.status()).toBe(200);
+  expect(res.headers()["content-type"]).toBe("image/png");
+});
+
+test("the home page has a site link preview", async ({ page }) => {
+  const html = await (
+    await page.request.get("/", { headers: { "user-agent": "Twitterbot/1.0" } })
+  ).text();
+  expect(html).toContain('<meta property="og:site_name" content="reptcgl"');
+  const res = await page.request.get("/opengraph-image");
+  expect(res.status()).toBe(200);
+  expect(res.headers()["content-type"]).toBe("image/png");
+});
