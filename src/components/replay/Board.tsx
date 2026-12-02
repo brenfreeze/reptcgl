@@ -4,6 +4,7 @@ import { usePlayback } from "@/stores/playback";
 import { CaptionBar, CenterRail } from "./CenterRail";
 import { CoinFlip } from "./CoinFlip";
 import { PlayerSide } from "./PlayerSide";
+import { StadiumMat } from "./StadiumMat";
 import { sides } from "./view";
 import s from "./Board.module.css";
 
@@ -18,6 +19,7 @@ export function Board() {
   const [top, bottom] = sides(replay, flipped);
   return (
     <div className={s.board}>
+      <StadiumMat replay={replay} stadium={step.state.stadium} />
       <PlayerSide
         replay={replay}
         state={step.state}

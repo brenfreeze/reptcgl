@@ -41,3 +41,67 @@
   color: #fff;
   font: 500 10px/1.5 var(--font-sans);
 }
+
+/* The card itself keeps the card ratio; the attached strip (if any) sits under it. */
+.main {
+  position: relative;
+}
+.attached {
+  display: grid;
+  gap: 8px;
+  padding: 8px;
+  border-top: 1px solid var(--card-edge);
+  background: var(--panel);
+}
+.group {
+  display: grid;
+  gap: 2px;
+}
+.groupLabel {
+  height: 16px;
+  font: 600 11px/16px var(--font-sans);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 63 / 88;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--card-edge);
+}
+.thumbText {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 3px;
+  font: 600 9.5px/1.15 var(--font-sans);
+  text-align: center;
+  color: var(--fg);
+}
+.count {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: rgb(0 0 0 / 0.72);
+  color: #fff;
+  font: 700 11px/1.5 var(--font-sans);
+}
+/* With attached cards the preview can be hovered: each attached card shows in the big slot. */
+.interactive {
+  pointer-events: auto;
+}
+.thumb[data-active] {
+  outline: 2px solid var(--fg);
+  outline-offset: 1px;
+}

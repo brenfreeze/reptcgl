@@ -1,5 +1,5 @@
 import { cacheLife } from "next/cache";
-import type { CardCategory, CardImage, TrainerType } from "./types";
+import type { CardAttack, CardCategory, CardImage, TrainerType } from "./types";
 
 // Server-side card lookup against TCGdex. We only resolve URLs: images are never downloaded or
 // re-hosted (PRD §8.3), the browser loads them straight from assets.tcgdex.net.
@@ -76,7 +76,11 @@ interface CardDetail {
   trainerType: TrainerType | null;
   /** Attack and Ability names, lowercased. Identical lists = the same card reprinted. */
   moves: string[];
+  /** Attacks with effect text, as printed. */
+  attacks: CardAttack[];
 }
+
+const withAttacks = (d: CardDetail) => (d.attacks.length ? { attacks: d.attacks } : {});
 
 const TRAINER_TYPES: readonly TrainerType[] = ["Supporter", "Item", "Tool", "Stadium"];
 
@@ -86,7 +90,7 @@ type RawCard = {
   image?: string;
   localId?: string;
   category?: string;
-  attacks?: { name?: string }[];
+  attacks?: { name?: string; effect?: string }[];
   abilities?: { name?: string }[];
 };
 
@@ -105,6 +109,9 @@ function toDetail(cardId: string, d: RawCard): CardDetail {
     category,
     trainerType: TRAINER_TYPES.find((t) => t === d.trainerType) ?? null,
     moves,
+    attacks: (d.attacks ?? []).flatMap((a) =>
+      a.name && a.effect ? [{ name: a.name, effect: a.effect }] : [],
+    ),
   };
 }
 
@@ -237,6 +244,7 @@ async function resolveUncached(
           ...urls,
           category: detail.category,
           trainerType: detail.trainerType,
+          ...withAttacks(detail),
           source: "limitless",
         };
       }
@@ -261,6 +269,8 @@ async function resolveUncached(
     high: `${shown.image}/high.webp`,
     category: detail.category,
     trainerType: detail.trainerType,
+    // The identified printing's text (a same-moves reprint's art can word it slightly differently).
+    ...withAttacks(details.get(identified.id) ?? detail),
     source: "tcgdex",
   };
 }
@@ -319,6 +329,7 @@ async function artFor(
       high: `${detail.image}/high.webp`,
       category: detail.category,
       trainerType: detail.trainerType,
+      ...withAttacks(detail),
       source: "tcgdex",
     };
   }
@@ -337,6 +348,7 @@ async function artFor(
           ...urls,
           category: detail.category,
           trainerType: detail.trainerType,
+          ...withAttacks(detail),
           source: "limitless",
         };
       }

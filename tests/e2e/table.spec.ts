@@ -286,3 +286,177 @@ test("cards drawn by an effect slide in from the deck side", async ({ page }) =>
   await expect(pick).toBeVisible();
   expect(await pick.evaluate((e) => getComputedStyle(e).animationName)).toMatch(/drawIn/);
 });
+
+test("hands sit between each side's text rows and its field", async ({ page }) => {
+  await load(page);
+  for (const [name, position] of [
+    ["PedroMZFC", "top"],
+    ["brenfreeze", "bottom"],
+  ] as const) {
+    const side = page.locator(`section[aria-label="${name}"]`);
+    const hand = await side.getByLabel(new RegExp(`^${name}'s hand`)).boundingBox();
+    const turn = await side.getByTestId("turn-count").boundingBox();
+    const field = await side.getByRole("group", { name: "Bench" }).boundingBox();
+    if (position === "top") {
+      expect(hand!.y).toBeGreaterThan(turn!.y); // text, then hand, then the field
+      expect(field!.y).toBeGreaterThan(hand!.y);
+    } else {
+      expect(hand!.y).toBeLessThan(turn!.y); // field, then hand, then text
+      expect(hand!.y).toBeGreaterThan(field!.y);
+    }
+  }
+});
+
+test("hovering a Pokémon shows what it evolved from and its attached cards", async ({ page }) => {
+  await load(page);
+  const s = steps.find((x) => {
+    const a = x.state.players.brenfreeze?.active;
+    return a && a.evolvedFrom.length > 0 && a.energy.length > 0;
+  });
+  if (!s) throw new Error("no evolved Active with Energy in real-001");
+  await row(page, s.index).click();
+  const mon = s.state.players.brenfreeze!.active!;
+  await me(page).locator('[data-testid="pokemon"][data-zone="active"]').hover();
+  const attached = page.getByTestId("preview-attached");
+  await expect(attached).toBeVisible();
+  const evolved = attached.locator('[data-group="Evolved from"]');
+  for (const name of mon.evolvedFrom) await expect(evolved.getByTitle(name)).toHaveCount(1);
+  await expect(attached.locator('[data-group="Energy"]').getByTitle(mon.energy[0]!)).toHaveCount(1);
+  // The whole preview stays on screen.
+  const panel = page.getByRole("img", { name: /^Preview: / });
+  const box = await panel.boundingBox();
+  const vp = page.viewportSize()!;
+  expect(box!.y).toBeGreaterThanOrEqual(0);
+  expect(box!.y + box!.height).toBeLessThanOrEqual(vp.height);
+
+  // The pointer can move onto the preview; an attached card then takes the big slot.
+  await expect(panel).toHaveAttribute("data-showing", mon.name);
+  const first = mon.evolvedFrom[0]!;
+  await evolved.getByTitle(first).hover();
+  await expect(panel).toHaveAttribute("data-showing", first);
+  await attached.locator('[data-group="Energy"]').getByTitle(mon.energy[0]!).hover();
+  await expect(panel).toHaveAttribute("data-showing", mon.energy[0]!);
+  // Off the strip (still on the preview): back to the Pokémon. Off the preview: closed.
+  await page.mouse.move(box!.x + box!.width / 2, box!.y + 20);
+  await expect(panel).toHaveAttribute("data-showing", mon.name);
+  await page.mouse.move(2, 2);
+  await expect(panel).toBeHidden();
+});
+
+test("a Stadium in play takes over the table mat", async ({ page }) => {
+  await load(page);
+  const first = steps.findIndex((x) => x.state.stadium);
+  await row(page, first - 1).click();
+  await expect(page.getByTestId("stadium-mat")).toHaveCount(0);
+  await row(page, first).click();
+  const mat = page.getByTestId("stadium-mat");
+  await expect(mat).toHaveAttribute("data-stadium", steps[first]!.state.stadium!.name);
+  // Under the board's content: the cards stay clickable.
+  await me(page).locator('[data-testid="pokemon"]').first().click({ trial: true });
+});
+
+test("Itchy Pollen shows on the opponent's side until their turn ends", async ({ page }) => {
+  // Budew's printed text, as TCGdex gives it (deterministic: no live lookup needed).
+  await page.route("**/api/card-images", async (route) => {
+    const res = await route.fetch();
+    const json = (await res.json()) as Record<string, unknown>;
+    const asked = (route.request().postDataJSON() as { names: string[] }).names;
+    if (asked.includes("Budew")) {
+      json.Budew = {
+        ...((json.Budew as object | null) ?? { id: "x", low: "", high: "", category: "Pokemon" }),
+        source: "tcgdex",
+        attacks: [
+          {
+            name: "Itchy Pollen",
+            effect:
+              "During your opponent's next turn, they can't play any Item cards from their hand.",
+          },
+        ],
+      };
+    }
+    await route.fulfill({ json });
+  });
+  await load(page);
+  const i = steps.findIndex(
+    (x) => x.action.type === "attack" && x.action.attack === "Itchy Pollen",
+  );
+  const after = parsed.turnStarts.filter((t) => t > i);
+  const opp = page.locator('section[aria-label="PedroMZFC"]');
+  await row(page, i - 1).click();
+  await expect(page.getByTestId("next-turn-effect")).toHaveCount(0);
+  await row(page, i).click();
+  const chip = opp.getByTestId("next-turn-effect");
+  await expect(chip).toContainText("Itchy Pollen", { timeout: 15_000 });
+  await expect(chip).toContainText("can't play any Item cards");
+  await expect(me(page).getByTestId("next-turn-effect")).toHaveCount(0);
+  await row(page, after[0]! + 1).click(); // during their turn
+  await expect(chip).toBeVisible();
+  await row(page, after[1]!).click(); // my next turn: over
+  await expect(page.getByTestId("next-turn-effect")).toHaveCount(0);
+});
+
+test("a Stadium slides in from its player's side, and a replaced one fades out", async ({
+  page,
+}) => {
+  await load(page);
+  const first = steps.findIndex((x) => x.state.stadium);
+  const s = steps[first]!.state.stadium!;
+  await row(page, first).click();
+  const card = page.getByTestId("stadium");
+  // The log owner sits at the bottom.
+  await expect(card).toHaveAttribute("data-from", s.owner === "brenfreeze" ? "bottom" : "top");
+  expect(await card.evaluate((e) => getComputedStyle(e).animationName)).toMatch(/stadiumIn/);
+  // Gone from play (step back before it): the old card fades out, then is removed.
+  await row(page, first - 1).click();
+  await expect(card).toHaveCount(0);
+  const out = page.getByTestId("stadium-leaving");
+  await expect(out).toHaveCount(1);
+  expect(await out.evaluate((e) => getComputedStyle(e).animationName)).toMatch(/stadiumOut/);
+  await expect(out).toHaveCount(0);
+});
+
+test("a Bench Pokémon tilted for its Ability isn't clipped by the Bench", async ({ page }) => {
+  await load(page);
+  const i = steps.findIndex(
+    (x) =>
+      x.action.type === "ability" &&
+      x.action.player === "brenfreeze" &&
+      !x.state.players.brenfreeze?.active?.name.startsWith(x.action.pokemon),
+  );
+  if (i < 0) throw new Error("no Bench Ability in real-001");
+  await row(page, i).click();
+  const tile = me(page).locator('[data-testid="pokemon"][data-zone="bench"]', {
+    has: page.getByTestId("ability-badge"),
+  });
+  const bench = me(page).getByRole("group", { name: "Bench" });
+  await expect(tile).toHaveCount(1);
+  // The tilted tile's corners (and its outline) stay inside the Bench's scroll box.
+  const { clip, rect } = await tile.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const b = el.closest('[role="group"]')!.getBoundingClientRect();
+    return { rect: { t: r.top - 4, b: r.bottom + 4 }, clip: { t: b.top, b: b.bottom } };
+  });
+  expect(rect.t).toBeGreaterThanOrEqual(clip.t);
+  expect(rect.b).toBeLessThanOrEqual(clip.b);
+  await expect(bench).toBeVisible();
+});
+
+test("attached Basic Energy shows its type's orb from the sprite", async ({ page }) => {
+  await load(page);
+  const s = steps.findIndex((x) =>
+    x.state.players.brenfreeze?.active?.energy.some((e) => /^Basic /.test(e)),
+  );
+  await row(page, s).click();
+  const icon = me(page)
+    .locator('[data-testid="pokemon"][data-zone="active"]')
+    .getByRole("img", { name: /^Basic .* Energy$/ })
+    .first();
+  const name = (await icon.getAttribute("aria-label"))!;
+  const type = /Basic (\w+) Energy/.exec(name)![1]!.toLowerCase();
+  await expect(icon).toHaveAttribute("data-type", type);
+  expect(await icon.evaluate((e) => getComputedStyle(e).backgroundImage)).toMatch(
+    /energy-sprite\.webp/,
+  );
+  // The sprite is served by the app.
+  expect((await page.request.get("/energy-sprite.webp")).ok()).toBe(true);
+});

@@ -77,6 +77,34 @@ export function pokemonTooltip(mon: Pokemon): string {
     .join(" · ");
 }
 
+export interface AttachedGroup {
+  label: "Evolved from" | "Tool" | "Energy";
+  /** Distinct cards in order, with how many of each. */
+  cards: { name: string; count: number }[];
+}
+
+/**
+ * The cards under and on a Pokémon, for its hover preview: the Pokémon it evolved from (bottom →
+ * top), Tools, then Energy with copies counted. Empty when nothing is attached.
+ */
+export function attachedGroups(mon: Pokemon): AttachedGroup[] {
+  const count = (cards: readonly string[]) => {
+    const out: { name: string; count: number }[] = [];
+    for (const name of cards) {
+      const hit = out.find((c) => c.name === name);
+      if (hit) hit.count++;
+      else out.push({ name, count: 1 });
+    }
+    return out;
+  };
+  const groups: AttachedGroup[] = [
+    { label: "Evolved from", cards: mon.evolvedFrom.map((name) => ({ name, count: 1 })) },
+    { label: "Tool", cards: count(mon.tools) },
+    { label: "Energy", cards: count(mon.energy) },
+  ];
+  return groups.filter((g) => g.cards.length > 0);
+}
+
 export type StepTag = "ATK" | "KO" | "PRIZE" | "EVO" | "STATUS" | "WIN";
 export function stepTag(action: Action): StepTag | null {
   switch (action.type) {

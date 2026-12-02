@@ -13,6 +13,8 @@
   background: var(--mat);
   border: 1px solid var(--mat-edge);
   border-radius: 14px;
+  /* The Stadium mat sits at z-index -1: above this background, under everything else. */
+  isolation: isolate;
   padding: 12px 14px;
   display: grid;
   gap: 10px;
@@ -81,6 +83,7 @@
   }
   .turnRow .status {
     flex-basis: 100%;
+    order: 2; /* the effects stay on the first line, beside the turn counter */
   }
 }
 /* Once-per-turn actions: dim until used this turn, then filled in the player's colour. */
@@ -166,9 +169,15 @@
   display: grid;
   grid-template-columns: repeat(var(--slots), var(--B));
   gap: 8px;
-  max-width: 100%;
+  /* overflow-x (a bench of 6–8 on a phone scrolls) clips on every side, which cut the corners and
+     outline off a tile tilted for its Ability. Padding gives the tilt room inside the scroll box;
+     the negative margins take it back out of the layout (net: 6px above, nothing below), reaching
+     only into the gaps around the bench. */
+  max-width: calc(100% + 20px);
   overflow-x: auto;
-  padding-top: 6px;
+  padding: 14px 10px 12px;
+  margin: -8px -10px -12px;
+  box-sizing: border-box;
   justify-content: safe center;
 }
 
@@ -499,14 +508,46 @@
   position: static;
   width: 0;
   height: 100%;
-  --sw: clamp(58px, calc(var(--A) * 0.95), 96px);
+  --sw: clamp(70px, calc(var(--A) * 1.15), 120px);
 }
+/* Just left of the Active column. A Trainer being played beside the top Active can cover it for
+   that play (the played card is above it). */
 .railStadium > .stadium {
   position: absolute;
-  left: max(48px, calc(50% - var(--A) * 1.95 - 28px - var(--sw)));
+  left: max(48px, calc(50% - var(--A) / 2 - 14px - var(--sw)));
   top: 50%;
   transform: translateY(-50%);
   z-index: 2;
+}
+/* Coming in: from its player's side of the table (data-from), fading in. Going out (replaced or
+   discarded): back toward that side, fading and shrinking, under the new one. `translate` and
+   `scale`, not `transform`, which centres the card on the rail. */
+.stadiumIn {
+  animation: stadiumIn 0.4s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+.stadiumOut {
+  pointer-events: none;
+  z-index: 1 !important;
+  animation: stadiumOut 0.35s ease-in both;
+}
+.stadium[data-from="top"] {
+  --stadium-from: calc(var(--sw) * -0.9);
+}
+.stadium[data-from="bottom"] {
+  --stadium-from: calc(var(--sw) * 0.9);
+}
+@keyframes stadiumIn {
+  from {
+    opacity: 0;
+    translate: 0 var(--stadium-from, 0);
+  }
+}
+@keyframes stadiumOut {
+  to {
+    opacity: 0;
+    translate: 0 var(--stadium-from, 0);
+    scale: 0.85;
+  }
 }
 .stadium {
   display: grid;
@@ -675,7 +716,103 @@
     gap: 6px;
   }
 }
+/* A Stadium in play: its art faint and blurred across the table, and an edge glow in the colour
+   of the player who played it (StadiumMat). */
+.stadiumMat {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 2px color-mix(in srgb, var(--pc) 55%, transparent),
+    inset 0 0 56px color-mix(in srgb, var(--pc) 30%, transparent);
+  animation: matIn 0.5s ease-out both;
+}
+/* The card's illustration box on a current-frame Trainer card (600×825 art from TCGdex): 4.7%–94.8%
+   across, 14.6%–51.9% down, so the picture is 1.757:1. The crop is that box, as large as fits the
+   table whole (container units), centred; the card inside is offset so only the picture shows. */
+.stadiumMat {
+  container-type: size;
+}
+.stadiumMatCrop {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(100cqw, calc(100cqh * 1.757));
+  aspect-ratio: 1.757;
+  translate: -50% -50%;
+  overflow: hidden;
+  opacity: var(--stadium-mat-opacity, 0.4);
+  filter: blur(1.5px) saturate(1.1);
+  /* Soft edges into the mat on every side. */
+  mask-image:
+    linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent),
+    linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  mask-composite: intersect;
+}
+.stadiumMatCard {
+  position: absolute;
+  left: -5.2%;
+  top: -39.1%;
+  width: 111%;
+  aspect-ratio: 600 / 825;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .stadiumMatCrop {
+    --stadium-mat-opacity: 0.3;
+  }
+}
+:root[data-theme="dark"] .stadiumMatCrop {
+  --stadium-mat-opacity: 0.3;
+}
+@keyframes matIn {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Attack effects running into this player's turn (NextTurnEffects), after the turn chips. */
+.effects {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  margin: 0 0 0 auto;
+  padding: 0;
+  list-style: none;
+}
+.effect {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 420px;
+  height: 18px;
+  padding: 0 7px;
+  border-radius: 99px;
+  border: 1px solid color-mix(in srgb, var(--dmg) 60%, transparent);
+  background: color-mix(in srgb, var(--dmg) 14%, transparent);
+  color: var(--fg);
+  font-size: 11.5px;
+  white-space: nowrap;
+  animation: matIn 0.25s ease-out both;
+}
+.effectName {
+  flex: none;
+  font-weight: 700;
+}
+.effectText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  /* No exit animation runs, so nothing would remove it. */
+  .stadiumOut {
+    display: none;
+  }
   .board * {
     animation: none !important;
     transition: none !important;

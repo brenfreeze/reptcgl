@@ -9,6 +9,7 @@ import { PokemonCard } from "./PokemonCard";
 import { PrizeCards } from "./PrizeCards";
 import { PlayedCard } from "./PlayedCard";
 import { SelectedCards } from "./SelectedCards";
+import { NextTurnEffects } from "./NextTurnEffects";
 import { TurnStatus } from "./TurnStatus";
 import { abilitiesThisTurn, colorOf, turnCount } from "./view";
 import { useMemo } from "react";
@@ -149,6 +150,7 @@ export function PlayerSide({ replay, state, player, position, focus }: Props) {
         Turn <b>{turns || "—"}</b>
       </span>
       <TurnStatus replay={replay} index={cursor} player={player} />
+      <NextTurnEffects replay={replay} index={cursor} player={player} />
     </div>
   );
 
@@ -183,9 +185,10 @@ export function PlayerSide({ replay, state, player, position, focus }: Props) {
 
   return (
     <section className={cx(s.side, tb.rel)} data-c={colorOf(replay, player)} aria-label={player}>
-      {position === "top" ? hand : null}
+      {/* Text at the table's outer edges, hands between it and the field. */}
       {position === "top" ? head : null}
       {position === "top" ? turnRow : null}
+      {position === "top" ? hand : null}
       <div className={s.sideBody}>
         <PrizeCards left={P.prizesLeft} />
         <div className={s.field}>
@@ -203,9 +206,9 @@ export function PlayerSide({ replay, state, player, position, focus }: Props) {
         </div>
         <Piles player={player} P={P} deck={deck} />
       </div>
+      {position === "bottom" ? hand : null}
       {position === "bottom" ? turnRow : null}
       {position === "bottom" ? head : null}
-      {position === "bottom" ? hand : null}
       <SelectedCards player={player} />
     </section>
   );

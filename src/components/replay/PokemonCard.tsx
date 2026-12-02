@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { Focus, Pokemon } from "@/lib/replay";
 import { CardArt } from "./CardArt";
 import { usePreviewTrigger } from "./CardPreview";
 import { EnergyIcon } from "./EnergyIcon";
 import { ToolArt } from "./ToolArt";
-import { pokemonTooltip, splitName } from "./view";
+import { attachedGroups, pokemonTooltip, splitName } from "./view";
 import s from "./Board.module.css";
 import tb from "./Table.module.css";
 
@@ -26,7 +26,12 @@ export function PokemonCard({ mon, zone, focus, ability, abilityCurrent }: Props
   const { base, suffix } = splitName(mon.name);
   const tone = focus?.tone;
   const [hasArt, setHasArt] = useState(false);
-  const { className: trig, ...preview } = usePreviewTrigger(mon.name, pokemonTooltip(mon));
+  const attached = useMemo(() => attachedGroups(mon), [mon]);
+  const { className: trig, ...preview } = usePreviewTrigger(
+    mon.name,
+    pokemonTooltip(mon),
+    attached,
+  );
   return (
     <div
       {...preview}
