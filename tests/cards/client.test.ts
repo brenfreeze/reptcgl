@@ -55,4 +55,34 @@ describe("prefetchCardImages", () => {
     expect(bodyOf(2)).toEqual({ names: ["Plain2"] });
     vi.unstubAllGlobals();
   });
+
+  it("asks again for names the server couldn't resolve, then gives up with null", async () => {
+    vi.useFakeTimers();
+    const asked: string[][] = [];
+    // "Flaky" is left out once (TCGdex busy), then resolved; "Gone" is never answered.
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
+      const { names } = JSON.parse(String(init?.body)) as { names: string[] };
+      asked.push([...names].sort());
+      const out: Record<string, unknown> = {};
+      for (const n of names) {
+        if (n === "Flaky" && asked.length > 1)
+          out[n] = { id: "x", low: "l", high: "h", category: null };
+      }
+      return new Response(JSON.stringify(out));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const { RETRY_MS } = await import("@/lib/cards/client");
+    prefetchCardImages(["Flaky", "Gone"]);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(asked).toEqual([["Flaky", "Gone"]]);
+    await vi.advanceTimersByTimeAsync(RETRY_MS[0]!);
+    expect(asked[1]).toEqual(["Flaky", "Gone"]);
+    // Flaky is settled now; Gone keeps being retried until the retries run out.
+    for (const ms of RETRY_MS.slice(1)) await vi.advanceTimersByTimeAsync(ms);
+    expect(asked.slice(2)).toEqual([["Gone"], ["Gone"]]);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(asked).toHaveLength(RETRY_MS.length + 1); // no more after giving up
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
 });

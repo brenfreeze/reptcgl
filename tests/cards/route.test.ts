@@ -1,16 +1,21 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const resolve = vi.fn(async (name: string, moves?: readonly string[], id?: string) => ({
-  moves,
-  ptcglId: id,
-  id: `id-${name}`,
-  low: "l",
-  high: "h",
-  category: null,
-}));
+const resolve = vi.fn(
+  async (name: string, moves?: readonly string[], id?: string): Promise<unknown> => ({
+    moves,
+    ptcglId: id,
+    id: `id-${name}`,
+    low: "l",
+    high: "h",
+    category: null,
+  }),
+);
+const { FAILED } = vi.hoisted(() => ({ FAILED: Symbol("lookup failed") }));
 vi.mock("@/lib/cards/tcgdex", () => ({
-  resolveCardImage: (n: string, moves?: readonly string[], id?: string) => resolve(n, moves, id),
+  LOOKUP_FAILED: FAILED,
+  lookupCardImage: (n: string, moves?: readonly string[], id?: string) => resolve(n, moves, id),
 }));
+vi.mock("@vercel/functions", () => ({ metric: vi.fn() }));
 
 import { POST } from "@/app/api/card-images/route";
 
@@ -64,5 +69,15 @@ describe("POST /api/card-images", () => {
 
   it("400 on malformed JSON", async () => {
     expect((await POST(req("{nope", true))).status).toBe(400);
+  });
+
+  it("leaves out names TCGdex didn't answer for, so the client asks again", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    resolve.mockImplementationOnce(async () => FAILED);
+    resolve.mockImplementationOnce(async () => null);
+    const res = await POST(req({ names: ["Busy", "NoArt"] }));
+    const body = (await res.json()) as Record<string, unknown>;
+    expect(body).not.toHaveProperty("Busy");
+    expect(body).toHaveProperty("NoArt", null);
   });
 });

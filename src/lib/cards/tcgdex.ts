@@ -3,8 +3,8 @@ import type { CardCategory, CardImage, TrainerType } from "./types";
 
 // Server-side card lookup against TCGdex. We only resolve URLs: images are never downloaded or
 // re-hosted (PRD §8.3), the browser loads them straight from assets.tcgdex.net.
-// Cached helpers THROW on network/HTTP errors so a failure is never cached; resolveCardImage()
-// turns those into null.
+// Cached helpers retry transient errors (fetchRetry), then THROW so a failure is never cached;
+// lookupCardImage() turns that into LOOKUP_FAILED and resolveCardImage() into null.
 
 const API = "https://api.tcgdex.net/v2/en";
 const TIMEOUT_MS = 8000;
@@ -23,8 +23,29 @@ interface SetInfo {
   code: string | null;
 }
 
+/** Waits between TCGdex attempts. TCGdex answers 503 under load; a short retry usually works. */
+export const RETRY_DELAYS_MS = [250, 800];
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * fetch() with retries for transient failures: network errors, timeouts, 429 and 5xx. Other
+ * statuses (404 included) return at once. After the last attempt the error or response stands.
+ */
+async function fetchRetry(url: string): Promise<Response> {
+  for (let attempt = 0; ; attempt++) {
+    const last = attempt >= RETRY_DELAYS_MS.length;
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+      if (last || !(res.status === 429 || res.status >= 500)) return res;
+    } catch (e) {
+      if (last) throw e;
+    }
+    await sleep(RETRY_DELAYS_MS[attempt]! * (0.75 + Math.random() * 0.5));
+  }
+}
+
 async function getJson(url: string): Promise<unknown> {
-  const res = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+  const res = await fetchRetry(url);
   if (!res.ok) throw new Error(`TCGdex ${res.status}`);
   return res.json();
 }
@@ -101,9 +122,7 @@ async function fetchDetail(cardId: string): Promise<CardDetail> {
 async function fetchCard(cardId: string): Promise<CardDetail | null> {
   "use cache";
   cacheLife("days");
-  const res = await fetch(`${API}/cards/${encodeURIComponent(cardId)}`, {
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
+  const res = await fetchRetry(`${API}/cards/${encodeURIComponent(cardId)}`);
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`TCGdex ${res.status}`);
   return toDetail(cardId, (await res.json()) as RawCard);
@@ -372,6 +391,29 @@ async function resolveById(
   return artFor(found.id, found.detail, name, limitless);
 }
 
+/** A lookup that couldn't finish (TCGdex down or busy after retries): ask again later. */
+export const LOOKUP_FAILED = Symbol("lookup failed");
+
+/**
+ * Like resolveCardImage, but a failure is LOOKUP_FAILED rather than null, so callers can tell
+ * "this card has no art" (cache it) from "TCGdex didn't answer" (don't).
+ */
+export async function lookupCardImage(
+  name: string,
+  moves: readonly string[] = [],
+  ptcglId?: string,
+): Promise<CardImage | null | typeof LOOKUP_FAILED> {
+  try {
+    const sorted = [...moves].sort();
+    const limitless = limitlessFallbackEnabled();
+    return ptcglId
+      ? await resolveById(name, sorted, ptcglId, limitless)
+      : await resolveUncached(name, sorted, limitless);
+  } catch {
+    return LOOKUP_FAILED;
+  }
+}
+
 /**
  * The art for the card with this exact name, or null if none / on any network error. `ptcglId`
  * (TCG Live's own card id from the log) selects the exact printing; otherwise `moves` (attack and
@@ -382,13 +424,6 @@ export async function resolveCardImage(
   moves: readonly string[] = [],
   ptcglId?: string,
 ): Promise<CardImage | null> {
-  try {
-    const sorted = [...moves].sort();
-    const limitless = limitlessFallbackEnabled();
-    return ptcglId
-      ? await resolveById(name, sorted, ptcglId, limitless)
-      : await resolveUncached(name, sorted, limitless);
-  } catch {
-    return null;
-  }
+  const r = await lookupCardImage(name, moves, ptcglId);
+  return r === LOOKUP_FAILED ? null : r;
 }

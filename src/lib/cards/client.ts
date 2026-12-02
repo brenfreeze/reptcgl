@@ -60,13 +60,37 @@ async function fetchBatch(names: string[]) {
     });
     if (res.ok) result = (await res.json()) as CardImageMap;
   } catch {
-    // fall through: every name gets null below
+    // offline / server down: every name is retried below
   }
+  // A name in the response is settled (art or null = no art). A missing one means TCGdex didn't
+  // answer (or the request failed): leave it uncached ("loading") and ask again after a pause;
+  // only after the last retry does it become null (text fallback) for this visit.
   const entries: CardImageMap = {};
-  for (const n of names) entries[n] = result[n] ?? null;
-  for (const n of names) inFlight.delete(n);
+  const retry = new Map<number, string[]>();
+  for (const n of names) {
+    inFlight.delete(n);
+    if (n in result) {
+      entries[n] = result[n] ?? null;
+      attempts.delete(n);
+      continue;
+    }
+    const k = attempts.get(n) ?? 0;
+    if (k >= RETRY_MS.length) {
+      entries[n] = null;
+      attempts.delete(n);
+    } else {
+      attempts.set(n, k + 1);
+      const ms = RETRY_MS[k]!;
+      retry.set(ms, [...(retry.get(ms) ?? []), n]);
+    }
+  }
   commit(entries);
+  for (const [ms, ns] of retry) setTimeout(() => prefetchCardImages(ns), ms);
 }
+
+/** Pauses before asking again for names the server couldn't resolve (TCGdex busy). */
+export const RETRY_MS = [2000, 6000, 15000];
+const attempts = new Map<string, number>();
 
 // Names requested during the current task. Every component's effect in one React commit runs
 // in the same task (children before parents), so flushing in a microtask sends one request per
@@ -82,7 +106,8 @@ function flush() {
 }
 
 /**
- * Request images for names not yet cached or in flight. Failures cache null (text fallback).
+ * Request images for names not yet cached or in flight. Names the server couldn't resolve are
+ * retried (RETRY_MS) before they cache null (text fallback).
  * `hints` (card name → attack/Ability names used) pick the right printing among same-named cards;
  * `ids` (card name → TCG Live card id) name the exact printing.
  */

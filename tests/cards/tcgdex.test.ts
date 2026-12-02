@@ -2,7 +2,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/cache", () => ({ cacheLife: vi.fn() }));
 
-import { limitlessUrls, resolveCardImage, tcgdexCardId } from "@/lib/cards/tcgdex";
+import {
+  limitlessUrls,
+  lookupCardImage,
+  LOOKUP_FAILED,
+  resolveCardImage,
+  RETRY_DELAYS_MS,
+  tcgdexCardId,
+} from "@/lib/cards/tcgdex";
+
+// Retries wait for real; keep them instant in tests.
+RETRY_DELAYS_MS.splice(0, RETRY_DELAYS_MS.length, 0, 0);
 
 const B = "https://assets.tcgdex.net/en";
 const json = (body: unknown, status = 200) =>
@@ -445,5 +455,51 @@ describe("resolveCardImage with a TCG Live id", () => {
       vi.fn(() => json({}, 500)),
     );
     expect(await resolveCardImage("X", [], "sv9_56")).toBeNull();
+  });
+});
+
+describe("TCGdex busy (503): retries, and a failure isn't 'no art'", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("retries a 503 and resolves the card", async () => {
+    let calls = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((input: unknown) => {
+        const url = String(input);
+        if (url.includes("/cards?name=")) {
+          calls++;
+          return calls === 1
+            ? json({}, 503)
+            : json([{ id: "sv1-1", localId: "1", name: "Busy", image: `${B}/sv/sv1/1` }]);
+        }
+        if (url.includes("/cards/sv1-1"))
+          return json({ id: "sv1-1", name: "Busy", category: "Trainer" });
+        if (url.includes("/sets/"))
+          return json({ releaseDate: "2023-03-31", cardCount: { official: 198 } });
+        return json({}, 404);
+      }),
+    );
+    const img = await resolveCardImage("Busy");
+    expect(img?.low).toBe(`${B}/sv/sv1/1/low.webp`);
+    expect(calls).toBe(2);
+  });
+
+  it("gives up after the retries: LOOKUP_FAILED (resolveCardImage still null)", async () => {
+    const f = vi.fn(() => json({}, 503));
+    vi.stubGlobal("fetch", f);
+    expect(await lookupCardImage("Down")).toBe(LOOKUP_FAILED);
+    expect(f).toHaveBeenCalledTimes(RETRY_DELAYS_MS.length + 1);
+    expect(await resolveCardImage("Down")).toBeNull();
+  });
+
+  it("doesn't retry a 404, and a card with no art is null, not a failure", async () => {
+    const f = vi.fn((input: unknown) =>
+      String(input).includes("/cards?name=") ? json([]) : json({}, 404),
+    );
+    vi.stubGlobal("fetch", f);
+    expect(await lookupCardImage("Nothing", [], "sv9_56")).toBeNull();
+    const byId = f.mock.calls.filter(([u]) => String(u).includes("/cards/sv09-056"));
+    expect(byId).toHaveLength(1);
   });
 });
