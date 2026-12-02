@@ -1,0 +1,227 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens, ported from reference/prototype.html (:root block).
+ * Playmat-green neutrals; --p1 (blue) = player going first, --p2 (red) = going second.
+ * Dark theme applies via prefers-color-scheme unless [data-theme="light"] is set,
+ * or explicitly via [data-theme="dark"].
+ */
+:root {
+  --bg: #e8ece5;
+  --panel: #f3f5f0;
+  --mat: #dce3d5;
+  --mat-edge: #c2ccbb;
+  --zone: #9dac96;
+  --card: #fbfcf9;
+  --card-edge: #bcc6b6;
+  --fg: #17201b;
+  --muted: #58665d;
+  --line: #cbd3c5;
+  --focus: #b57a06;
+  --cur: #f0e2c0;
+  --accent-ink: #ffffff;
+  --p1: #2a60ac;
+  --p1-soft: #d3dff1;
+  --p2: #ae3c2a;
+  --p2-soft: #f1d7cf;
+  --dmg: #c2302a;
+  --on-dmg: #ffffff;
+  --scrim: rgba(12, 18, 14, 0.45);
+  --e-grass: #3e8e39;
+  --e-fire: #d1452a;
+  --e-water: #2a77c1;
+  --e-lightning: #e3ae14;
+  --e-psychic: #8346b2;
+  --e-fighting: #a65927;
+  --e-darkness: #2a363c;
+  --e-metal: #7e8a91;
+  --e-dragon: #99801f;
+  --e-fairy: #cb5d9b;
+  --e-colorless: #d4d1c6;
+  --e-ink: #ffffff;
+  --e-ink-dark: #1a1c1a;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1411;
+    --panel: #131b16;
+    --mat: #17211b;
+    --mat-edge: #27352d;
+    --zone: #3d5245;
+    --card: #212c25;
+    --card-edge: #3a4a40;
+    --fg: #e3eae4;
+    --muted: #8e9c93;
+    --line: #29362f;
+    --focus: #e7ae45;
+    --cur: #33290f;
+    --accent-ink: #1a1405;
+    --p1: #7aa7e7;
+    --p1-soft: #1c2c44;
+    --p2: #eb8571;
+    --p2-soft: #43241d;
+    --dmg: #e14c41;
+    --on-dmg: #ffffff;
+    --scrim: rgba(0, 0, 0, 0.6);
+    --e-darkness: #4b5b63;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0e1411;
+  --panel: #131b16;
+  --mat: #17211b;
+  --mat-edge: #27352d;
+  --zone: #3d5245;
+  --card: #212c25;
+  --card-edge: #3a4a40;
+  --fg: #e3eae4;
+  --muted: #8e9c93;
+  --line: #29362f;
+  --focus: #e7ae45;
+  --cur: #33290f;
+  --accent-ink: #1a1405;
+  --p1: #7aa7e7;
+  --p1-soft: #1c2c44;
+  --p2: #eb8571;
+  --p2-soft: #43241d;
+  --dmg: #e14c41;
+  --on-dmg: #ffffff;
+  --scrim: rgba(0, 0, 0, 0.6);
+  --e-darkness: #4b5b63;
+  color-scheme: dark;
+}
+
+/* Expose tokens as Tailwind utilities: bg-bg, text-fg, border-line, text-p1, bg-e-fire, font-display… */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-mat: var(--mat);
+  --color-mat-edge: var(--mat-edge);
+  --color-zone: var(--zone);
+  --color-card: var(--card);
+  --color-card-edge: var(--card-edge);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-focus: var(--focus);
+  --color-cur: var(--cur);
+  --color-accent-ink: var(--accent-ink);
+  --color-p1: var(--p1);
+  --color-p1-soft: var(--p1-soft);
+  --color-p2: var(--p2);
+  --color-p2-soft: var(--p2-soft);
+  --color-dmg: var(--dmg);
+  --color-on-dmg: var(--on-dmg);
+  --color-scrim: var(--scrim);
+  --color-e-grass: var(--e-grass);
+  --color-e-fire: var(--e-fire);
+  --color-e-water: var(--e-water);
+  --color-e-lightning: var(--e-lightning);
+  --color-e-psychic: var(--e-psychic);
+  --color-e-fighting: var(--e-fighting);
+  --color-e-darkness: var(--e-darkness);
+  --color-e-metal: var(--e-metal);
+  --color-e-dragon: var(--e-dragon);
+  --color-e-fairy: var(--e-fairy);
+  --color-e-colorless: var(--e-colorless);
+  --color-e-ink: var(--e-ink);
+  --color-e-ink-dark: var(--e-ink-dark);
+
+  --font-display: var(--font-saira), "Arial Narrow", "Roboto Condensed", sans-serif;
+  --font-sans: var(--font-instrument), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Per-player color scope: set data-c="p1" | "p2" on a container, then use var(--pc) / var(--pc-soft). */
+[data-c="p1"] {
+  --pc: var(--p1);
+  --pc-soft: var(--p1-soft);
+}
+[data-c="p2"] {
+  --pc: var(--p2);
+  --pc-soft: var(--p2-soft);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Shared controls (prototype .btn / .ibtn). Use: className="btn", "btn btn-primary", "ibtn", "ibtn ibtn-play". */
+@layer components {
+  .btn {
+    border: 1px solid var(--line);
+    background: var(--panel);
+    border-radius: 6px;
+    padding: 7px 12px;
+    font-weight: 500;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .btn:hover {
+    border-color: var(--zone);
+  }
+  .btn-primary {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+  }
+  .ibtn {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    border-radius: 6px;
+    cursor: pointer;
+    padding: 0;
+  }
+  .ibtn:hover {
+    border-color: var(--zone);
+  }
+  .ibtn-play {
+    width: 46px;
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+  }
+  .pn {
+    color: var(--pc);
+    font-weight: 600;
+  }
+  kbd {
+    font: 500 10.5px var(--font-mono);
+    border: 1px solid var(--line);
+    border-bottom-width: 2px;
+    border-radius: 3px;
+    padding: 0 4px;
+    background: var(--bg);
+  }
+}

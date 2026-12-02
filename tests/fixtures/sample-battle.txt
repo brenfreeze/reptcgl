@@ -1,0 +1,154 @@
+Setup
+TidePool88 chose heads for the opening coin flip.
+Rowan_K won the coin toss.
+Rowan_K decided to go second.
+TidePool88 drew 7 cards for the opening hand.
+- 7 drawn cards.
+Rowan_K drew 7 cards for the opening hand.
+- 7 drawn cards.
+   • Charmander, Charmander, Pidgey, Arven, Basic Fire Energy, Basic Fire Energy, Ultra Ball
+TidePool88 played Miraidon ex to the Active Spot.
+Rowan_K played Charmander to the Active Spot.
+Rowan_K played Pidgey to the Bench.
+
+Turn # 1 - TidePool88's Turn
+TidePool88 drew a card.
+TidePool88 played Nest Ball.
+- TidePool88 drew Raikou V and played it to the Bench.
+- TidePool88 shuffled their deck.
+TidePool88's Miraidon ex used Tandem Unit.
+- TidePool88 played Iron Hands ex to the Bench.
+- TidePool88 played Mew ex to the Bench.
+- TidePool88 shuffled their deck.
+TidePool88 played Electric Generator.
+- TidePool88 attached Basic Lightning Energy to Raikou V on the Bench.
+- TidePool88 attached Basic Lightning Energy to Iron Hands ex on the Bench.
+- TidePool88 shuffled their deck.
+TidePool88 attached Basic Lightning Energy to Miraidon ex in the Active Spot.
+TidePool88 ended their turn.
+
+Turn # 1 - Rowan_K's Turn
+Rowan_K drew Basic Fire Energy.
+Rowan_K played Arven.
+- Rowan_K drew 2 cards.
+   • Rare Candy, Defiance Band
+- Rowan_K shuffled their deck.
+Rowan_K played Charmander to the Bench.
+Rowan_K attached Basic Fire Energy to Charmander in the Active Spot.
+Rowan_K ended their turn.
+
+Turn # 2 - TidePool88's Turn
+TidePool88 drew a card.
+TidePool88 played Electric Generator.
+- TidePool88 attached Basic Lightning Energy to Iron Hands ex on the Bench.
+- TidePool88 attached Basic Lightning Energy to Iron Hands ex on the Bench.
+- TidePool88 shuffled their deck.
+TidePool88 played Boss's Orders.
+- Rowan_K's Pidgey is now in the Active Spot.
+TidePool88 retreated Miraidon ex to the Bench.
+- Basic Lightning Energy was discarded from TidePool88's Miraidon ex.
+- TidePool88's Iron Hands ex is now in the Active Spot.
+TidePool88 attached Basic Lightning Energy to Iron Hands ex in the Active Spot.
+TidePool88's Iron Hands ex used Amp You Very Much on Rowan_K's Pidgey for 120 damage.
+- Damage breakdown:
+   • Base damage: 120 damage
+Rowan_K's Pidgey was Knocked Out!
+TidePool88 took 2 Prize cards.
+- 2 cards were added to TidePool88's hand.
+Rowan_K's Charmander is now in the Active Spot.
+TidePool88 ended their turn.
+
+Turn # 2 - Rowan_K's Turn
+Rowan_K drew Charizard ex.
+Rowan_K played Rare Candy.
+- Rowan_K evolved Charmander to Charizard ex in the Active Spot.
+Rowan_K's Charizard ex used Infernal Reign.
+- Rowan_K attached Basic Fire Energy to Charizard ex in the Active Spot.
+- Rowan_K attached Basic Fire Energy to Charmander on the Bench.
+- Rowan_K shuffled their deck.
+Rowan_K attached Defiance Band to Charizard ex in the Active Spot.
+Rowan_K attached Basic Fire Energy to Charmander on the Bench.
+Rowan_K's Charizard ex used Burning Darkness on TidePool88's Iron Hands ex for 270 damage.
+- Damage breakdown:
+   • Base damage: 240 damage
+   • Defiance Band: +30 damage
+TidePool88's Iron Hands ex was Knocked Out!
+Rowan_K took 2 Prize cards.
+- 2 cards were added to Rowan_K's hand.
+TidePool88's Mew ex is now in the Active Spot.
+Rowan_K ended their turn.
+
+Turn # 3 - TidePool88's Turn
+TidePool88 drew a card.
+TidePool88 played Iono.
+- TidePool88 shuffled their hand.
+- TidePool88 put 4 cards on the bottom of their deck.
+- Rowan_K shuffled their hand.
+- Rowan_K put 4 cards on the bottom of their deck.
+   • Charmander, Basic Fire Energy, Nest Ball, Counter Catcher
+- TidePool88 drew 4 cards.
+- Rowan_K drew 4 cards.
+   • Pidgey, Ultra Ball, Rare Candy, Basic Fire Energy
+TidePool88 played Levincia to the Stadium spot.
+TidePool88 played Switch Cart.
+- TidePool88's Raikou V is now in the Active Spot.
+TidePool88 attached Basic Lightning Energy to Raikou V in the Active Spot.
+TidePool88's Raikou V used Lightning Rondo on Rowan_K's Charizard ex for 80 damage.
+- Damage breakdown:
+   • Base damage: 80 damage
+TidePool88 ended their turn.
+
+Turn # 3 - Rowan_K's Turn
+Rowan_K drew Super Rod.
+Rowan_K played Pidgey to the Bench.
+Rowan_K played Ultra Ball.
+- Rowan_K discarded 2 cards.
+   • Super Rod, Basic Fire Energy
+- Rowan_K drew Pidgeot ex.
+- Rowan_K shuffled their deck.
+Rowan_K played Rare Candy.
+- Rowan_K evolved Pidgey to Pidgeot ex on the Bench.
+Rowan_K's Pidgeot ex used Quick Search.
+- Rowan_K drew Boss's Orders.
+- Rowan_K shuffled their deck.
+Rowan_K played Boss's Orders.
+- TidePool88's Miraidon ex is now in the Active Spot.
+Rowan_K's Charizard ex used Burning Darkness on TidePool88's Miraidon ex for 240 damage.
+- Damage breakdown:
+   • Base damage: 240 damage
+TidePool88's Miraidon ex was Knocked Out!
+Rowan_K took 2 Prize cards.
+- 2 cards were added to Rowan_K's hand.
+TidePool88's Raikou V is now in the Active Spot.
+Rowan_K ended their turn.
+
+Turn # 4 - TidePool88's Turn
+TidePool88 drew a card.
+TidePool88 played Professor's Research.
+- TidePool88 discarded 2 cards.
+   • Electric Generator, Basic Lightning Energy
+- TidePool88 drew 7 cards.
+TidePool88 attached Basic Lightning Energy to Raikou V in the Active Spot.
+TidePool88 played Nest Ball.
+- TidePool88 drew Iron Hands ex and played it to the Bench.
+- TidePool88 shuffled their deck.
+TidePool88's Raikou V used Lightning Rondo on Rowan_K's Charizard ex for 100 damage.
+- Damage breakdown:
+   • Base damage: 100 damage
+TidePool88 ended their turn.
+
+Turn # 4 - Rowan_K's Turn
+Rowan_K drew Basic Fire Energy.
+Rowan_K's Pidgeot ex used Quick Search.
+- Rowan_K drew Boss's Orders.
+- Rowan_K shuffled their deck.
+Rowan_K played Boss's Orders.
+- TidePool88's Mew ex is now in the Active Spot.
+Rowan_K attached Basic Fire Energy to Charizard ex in the Active Spot.
+Rowan_K's Charizard ex used Burning Darkness on TidePool88's Mew ex for 240 damage.
+- Damage breakdown:
+   • Base damage: 240 damage
+TidePool88's Mew ex was Knocked Out!
+Rowan_K took 2 Prize cards.
+- 2 cards were added to Rowan_K's hand.
+All Prize cards taken. Rowan_K wins.

@@ -1,0 +1,202 @@
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: var(--scrim);
+  display: grid;
+  place-items: center;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px))
+    max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+.sheet {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  width: min(720px, 100%);
+  max-height: min(86dvh, 820px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+.small {
+  width: min(400px, 100%);
+}
+.head {
+  padding: 16px 18px 8px;
+  display: grid;
+  gap: 4px;
+}
+.head h2 {
+  margin: 0;
+  font: 700 22px/1.1 var(--font-display, var(--f-display));
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  text-wrap: balance;
+}
+.head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  max-width: 62ch;
+}
+.body {
+  padding: 6px 18px;
+  overflow: auto;
+  min-height: 0;
+}
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 12px 18px 16px;
+  border-top: 1px solid var(--line);
+}
+.foot :global(.spacer) {
+  flex: 1;
+}
+.textarea {
+  width: 100%;
+  min-height: 280px;
+  box-sizing: border-box;
+  resize: vertical;
+  font: 12.5px/1.45 var(--font-mono, ui-monospace, monospace);
+  background: var(--panel);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+}
+.err {
+  color: var(--dmg);
+  font-size: 13px;
+  margin: 0;
+  flex-basis: 100%;
+}
+.pileList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.pileList li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13.5px;
+}
+.pileList li b {
+  font: 600 12px var(--font-mono, ui-monospace, monospace);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.muted {
+  color: var(--muted);
+}
+.empty {
+  color: var(--muted);
+  font-size: 13px;
+  padding: 8px 0;
+}
+.lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  font: 12px/1.45 var(--font-mono, ui-monospace, monospace);
+}
+.lines li {
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.lines li span {
+  color: var(--muted);
+  margin-right: 8px;
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 10px;
+  position: sticky;
+  top: -6px;
+  background: var(--bg);
+  z-index: 2;
+  padding-top: 4px;
+}
+.tab {
+  appearance: none;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  padding: 8px 12px;
+  color: var(--muted);
+  font: 600 13.5px var(--font-sans);
+  cursor: pointer;
+}
+.tab b {
+  font: 600 12px var(--font-mono, ui-monospace, monospace);
+  margin-left: 4px;
+}
+.tab[aria-selected="true"] {
+  color: var(--fg);
+  border-bottom-color: var(--accent, var(--fg));
+}
+.pileGrid {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 8px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 12px 10px;
+}
+.pcard {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  min-width: 0;
+}
+.pthumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 63 / 88;
+  border-radius: 6px;
+  border: 1px solid var(--card-edge);
+  background: var(--card);
+}
+.pcount {
+  position: absolute;
+  right: -5px;
+  top: -7px;
+  z-index: 2;
+  background: var(--fg);
+  color: var(--bg);
+  border-radius: 99px;
+  padding: 2px 6px;
+  font: 700 11px/1.2 var(--font-mono, ui-monospace, monospace);
+}
+.pfb {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 4px;
+  text-align: center;
+  font: 600 11px/1.15 var(--font-display, inherit);
+  overflow-wrap: anywhere;
+}
+.pname {
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--muted);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.unnamed {
+  margin: 4px 0 10px;
+  color: var(--muted);
+  font-size: 12.5px;
+}

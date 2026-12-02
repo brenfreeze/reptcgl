@@ -1,0 +1,10 @@
+pnpm-lock.yaml
+reference/
+docs/
+tests/fixtures/
+.next/
+playwright-report/
+test-results/
+
+# unslop-anything review notes (tool output)
+.unslop-anything/

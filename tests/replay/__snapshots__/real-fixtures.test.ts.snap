@@ -1,0 +1,7 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`real fixtures > real-001.txt > unknown lines (snapshot) 1`] = `[]`;
+
+exports[`real fixtures > real-002.txt > unknown lines (snapshot) 1`] = `[]`;
+
+exports[`real fixtures > real-003.txt > unknown lines (snapshot) 1`] = `[]`;

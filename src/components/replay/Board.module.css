@@ -1,0 +1,693 @@
+.board {
+  /* Tiles are 63:88 (card ratio) with or without art, so images never shift the layout.
+     Height budget: page header + transport + centre line (24px) + the two turn rows (20px each) + side headers + two hand rows + the caption bar (30px + gap) ≈ 550px; per side
+     the active tile + bench tile are (1 + 0.74) × 1.397 × A ≈ 2.43A, so two sides ≈ 4.87A. */
+  --A: clamp(
+    54px,
+    min(calc((100dvh - 550px) / 4.87), calc((100vw - var(--log-w, 360px) - 280px) / 4)),
+    120px
+  );
+  --B: calc(var(--A) * 0.74);
+  position: relative;
+  --hw: 34px;
+  background: var(--mat);
+  border: 1px solid var(--mat-edge);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 10px;
+  max-width: 980px;
+  margin-inline: auto;
+  min-width: 0;
+}
+.side {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.pname {
+  font: 700 18px/1.1 var(--font-display);
+  color: var(--pc);
+  letter-spacing: 0.01em;
+}
+.flag {
+  align-self: center;
+  font: 600 11px var(--font-sans);
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: var(--pc);
+  color: var(--bg);
+}
+.flagSoft {
+  background: var(--pc-soft);
+  color: var(--pc);
+}
+.stat b {
+  color: var(--fg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.turnRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 20px;
+  overflow: hidden;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.turnRow .status {
+  flex-wrap: nowrap;
+}
+.turnRow > .stat {
+  white-space: nowrap;
+}
+/* Phones: the counter and the four chips don't fit one 20px line (they clipped at 320-375px).
+   Two fixed lines instead, chips on the second, so the height still never changes between steps. */
+@media (max-width: 400px) {
+  .turnRow {
+    height: 44px;
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: 4px;
+  }
+  .turnRow .status {
+    flex-basis: 100%;
+  }
+}
+/* Once-per-turn actions: dim until used this turn, then filled in the player's colour. */
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  align-self: center;
+}
+.statusOff {
+  opacity: 0.55;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 7px;
+  border-radius: 99px;
+  border: 1px solid var(--zone);
+  font: 600 11px/1.4 var(--font-sans);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.chipDone {
+  border-color: var(--pc);
+  background: var(--pc);
+  color: var(--bg);
+}
+.pilebtn {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.pilebtn:hover {
+  color: var(--fg);
+}
+.sideBody {
+  display: grid;
+  /* Equal outer columns (Prize cards | piles), so the field, and the Actives in it, sit on the
+     board's centre line, under the Poké Ball. */
+  grid-template-columns: 80px minmax(0, 1fr) 80px;
+  gap: 14px;
+  align-items: center;
+}
+.prizes {
+  justify-self: start;
+  display: grid;
+  grid-template-columns: repeat(2, 17px);
+  gap: 4px;
+}
+.prize {
+  width: 17px;
+  height: 23px;
+  border-radius: 3px;
+  border: 1px solid var(--pc);
+  background: #173c8c url("/card-back.svg") center / 100% 100% no-repeat;
+}
+.prizeTaken {
+  background: transparent;
+  border: 1px dashed var(--zone);
+}
+.field {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  min-width: 0;
+}
+.activeRow {
+  display: flex;
+  justify-content: center;
+  padding-top: 6px;
+}
+.bench {
+  display: grid;
+  grid-template-columns: repeat(var(--slots), var(--B));
+  gap: 8px;
+  max-width: 100%;
+  overflow-x: auto;
+  padding-top: 6px;
+  justify-content: safe center;
+}
+
+.card,
+.slotEmpty,
+.koGhost {
+  width: var(--B);
+  aspect-ratio: 63 / 88;
+  /* Without this, aspect-ratio is only a minimum: a second row of Energy pips in a small bench
+     tile made the tile (and the whole side) taller. Content now shrinks inside the fixed box. */
+  min-height: 0;
+  border-radius: 7px;
+  box-sizing: border-box;
+}
+.active {
+  width: var(--A);
+}
+.card {
+  position: relative;
+  container-type: inline-size;
+  background: var(--card);
+  border: 1px solid var(--card-edge);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px;
+  transition: outline-color 0.2s;
+}
+.card[data-under="1"] {
+  box-shadow:
+    0 -5px 0 -1px var(--card),
+    0 -5px 0 0 var(--card-edge);
+}
+.card[data-under="2"] {
+  box-shadow:
+    0 -5px 0 -1px var(--card),
+    0 -5px 0 0 var(--card-edge),
+    0 -10px 0 -2px var(--card),
+    0 -10px 0 -1px var(--card-edge);
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.artLayer {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+.hasArt {
+  padding: 3px;
+  background: var(--card-edge);
+}
+.hasArt .mid {
+  position: relative;
+  z-index: 1;
+}
+.hasArt .conds,
+.hasArt .dmg {
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+}
+.hasArt .pips {
+  position: relative;
+  z-index: 1;
+  background: rgb(0 0 0 / 0.55);
+  border-radius: 99px;
+  padding: 2px;
+  align-self: flex-start;
+}
+.name {
+  font: 600 clamp(10px, 13cqw, 17px) / 1.05 var(--font-display);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.sfx {
+  font-style: italic;
+  font-weight: 700;
+  color: var(--pc);
+}
+.mid {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 0;
+}
+.dmg {
+  font: 700 clamp(12px, 19cqw, 25px) / 1 var(--font-display);
+  background: var(--dmg);
+  color: var(--on-dmg);
+  border-radius: 99px;
+  padding: 0.16em 0.42em 0.1em;
+  font-variant-numeric: tabular-nums;
+}
+.conds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  justify-content: center;
+}
+.cond {
+  font: 600 clamp(7px, 8.5cqw, 10px) / 1.2 var(--font-sans);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: var(--focus);
+  color: var(--accent-ink);
+}
+.pips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.tAct {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.tHit {
+  outline: 2px solid var(--dmg);
+  outline-offset: 2px;
+  animation: hit 0.45s ease-out;
+}
+.hitpop {
+  position: absolute;
+  top: -9px;
+  right: 4px;
+  z-index: 2;
+  background: var(--dmg);
+  color: var(--on-dmg);
+  font: 700 12px/1 var(--font-display);
+  padding: 3px 6px;
+  border-radius: 4px;
+  letter-spacing: 0.02em;
+}
+@keyframes hit {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateX(-3px);
+  }
+  55% {
+    transform: translateX(3px);
+  }
+  80% {
+    transform: translateX(-1px);
+  }
+}
+.slotEmpty {
+  border: 1.5px dashed var(--zone);
+  display: grid;
+  place-items: center;
+  color: var(--zone);
+  font: 600 11px var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.koGhost {
+  container-type: inline-size;
+  border: 1.5px dashed var(--dmg);
+  display: grid;
+  place-content: center;
+  text-align: center;
+  gap: 3px;
+  padding: 6px;
+  color: var(--dmg);
+}
+.koGhost s {
+  font: 500 clamp(9px, 11cqw, 14px) / 1.1 var(--font-display);
+  color: var(--muted);
+}
+.koGhost b {
+  font: 700 clamp(11px, 15cqw, 20px) / 1 var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.hand {
+  --hw: 30px;
+  container-type: inline-size;
+  display: flex;
+  justify-content: center;
+  min-height: calc(var(--hw) * 88 / 63 + 4px); /* + padding: an empty hand must not be shorter */
+  padding-block: 2px;
+}
+.hcard {
+  position: relative;
+  flex: none;
+  width: var(--hw);
+  aspect-ratio: 63 / 88;
+  border-radius: 4px;
+  box-sizing: border-box;
+  border: 1px solid var(--card-edge);
+  background: var(--card);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+  transition: transform 0.12s;
+}
+.hcard + .hcard {
+  margin-left: calc(min(var(--hw) * 0.8, (100cqw - var(--hw)) / var(--n1)) - var(--hw));
+}
+.hcard:hover {
+  z-index: 3;
+  transform: translateY(-4px);
+}
+.handTop .hcard:hover {
+  transform: translateY(4px);
+}
+.hfb {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 2px;
+  text-align: center;
+  font: 600 6.5px/1.1 var(--font-display);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+/* .pile.back: the deck stack. .pile (declared later) would otherwise override the pattern. */
+/* Face-down cards, outlined in the owner's colour so each side's deck/hand reads at a glance. */
+.back,
+.pile.back {
+  border-color: var(--pc);
+  background: #173c8c url("/card-back.svg") center / 100% 100% no-repeat;
+  box-shadow:
+    0 0 0 1px var(--pc),
+    0 1px 3px rgb(0 0 0 / 0.25);
+}
+.piles {
+  justify-self: end;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+.pileCol {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  --hw: 36px;
+}
+.pileBtn {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.pileBtn:hover .pile {
+  outline: 2px solid var(--pc);
+}
+.pile {
+  position: relative;
+  display: block;
+  width: var(--hw);
+  aspect-ratio: 63 / 88;
+  border-radius: 4px;
+  box-sizing: border-box;
+  border: 1px solid var(--card-edge);
+  background: var(--card);
+}
+.pileBlank {
+  border: 1.5px dashed var(--zone);
+  background: none;
+}
+.pileLabel {
+  font-size: 10.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.pileLabel b {
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+.deckStat {
+  display: none;
+}
+
+.rail {
+  /* The line between the two sides, printed like a playmat: a centre line and a Poké Ball.
+     Constant height at every breakpoint; the Stadium and the winner banner overhang it out of flow. */
+  position: relative;
+  height: 24px;
+}
+.rail::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--zone);
+  opacity: 0.7;
+}
+.ball {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 38px;
+  height: 38px;
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px solid var(--zone);
+  background:
+    radial-gradient(circle, var(--mat) 0 4.5px, var(--zone) 4.5px 7px, transparent 7.5px),
+    linear-gradient(
+      color-mix(in srgb, var(--zone) 38%, var(--mat)) 0 calc(50% - 1px),
+      var(--zone) calc(50% - 1px) calc(50% + 1px),
+      var(--mat) calc(50% + 1px)
+    );
+}
+/* The Stadium, larger than the band, overhangs both sides out of flow. It sits left of centre,
+   just clear of where a played Trainer / retreating Pokémon appears beside the Active
+   (Active half-width + 12px gap + the 1.45×A played card), and never over the Prize cards. */
+.railStadium {
+  position: static;
+  width: 0;
+  height: 100%;
+  --sw: clamp(58px, calc(var(--A) * 0.95), 96px);
+}
+.railStadium > .stadium {
+  position: absolute;
+  left: max(48px, calc(50% - var(--A) * 1.95 - 28px - var(--sw)));
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+}
+.stadium {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  color: var(--pc);
+}
+.stadiumArt {
+  position: relative;
+  display: block;
+  width: var(--sw);
+  height: calc(var(--sw) * 88 / 63);
+  border: 2px solid var(--pc);
+  border-radius: 4px;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: var(--pc-soft);
+}
+.stadiumFb {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 2px;
+  text-align: center;
+  color: var(--fg);
+  font: 600 9px/1.1 var(--font-display);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.stadium small {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+/* The result, centred over the middle of the table (over both Actives). */
+.winnerWrap {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 7;
+  width: max-content;
+  max-width: calc(100% - 32px);
+}
+.winner {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 16px 26px 14px;
+  border-radius: 12px;
+  background: var(--pc);
+  color: var(--bg);
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 10px 34px rgb(0 0 0 / 0.45);
+  animation: winIn 0.4s ease-out both;
+}
+.winnerName {
+  font: 700 clamp(22px, 3.4vw, 36px) / 1 var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.winnerBtn {
+  appearance: none;
+  border: 0;
+  border-radius: 99px;
+  padding: 5px 14px;
+  background: var(--bg);
+  color: var(--pc);
+  font: 600 13px/1.3 var(--font-sans);
+  cursor: pointer;
+}
+.winnerBtn:hover {
+  background: color-mix(in srgb, var(--bg) 85%, var(--pc));
+}
+.winnerBtn:focus-visible {
+  outline: 2px solid var(--bg);
+  outline-offset: 2px;
+}
+@keyframes winIn {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+/* The current turn and log line, under the table. Fixed height so nothing below it moves. */
+.captionBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 30px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--zone);
+  min-width: 0;
+  font-size: 13.5px;
+}
+.turnLabel {
+  flex: none;
+  font: 700 13.5px/1 var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--pc, var(--muted));
+  white-space: nowrap;
+}
+.turnWho {
+  text-transform: none;
+  letter-spacing: 0.01em;
+}
+.caption {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 860px) {
+  .board {
+    --A: clamp(70px, calc((100vw - 64px) / 3.75), 120px);
+    padding: 10px;
+  }
+  .sideBody {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .prizes,
+  .piles {
+    display: none;
+  }
+  /* Narrow board: the Actives fill the middle, so the Stadium shrinks and hugs the left edge. */
+  .railStadium {
+    --sw: 52px;
+  }
+  .railStadium > .stadium {
+    left: 0;
+  }
+  /* Two fixed lines on phones: the line is cut after the second, never grows the bar. */
+  .captionBar {
+    height: 48px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    row-gap: 2px;
+    font-size: 13px;
+  }
+  .caption {
+    flex-basis: 100%;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    line-height: 1.3;
+  }
+  .deckStat {
+    display: inline;
+  }
+  .hand {
+    --hw: 30px;
+  }
+  .bench {
+    gap: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .board * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Card-back art: "Pokémon card backside" by atomicmonkeytcg (DeviantArt), hotlinked at 240px wide
+   (never re-hosted). The original public/card-back.svg underneath shows if it fails to load. */
+.back,
+.pile.back,
+.prize:not(.prizeTaken) {
+  background-image:
+    url("https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/4f7705ec-8c49-4eed-a56e-c21f3985254c/dah43cy-a8e121cb-934a-40f6-97c7-fa2d77130dd5.png/v1/fill/w_240,h_333/pokemon_card_backside_in_high_resolution_by_atomicmonkeytcg_dah43cy-fullview.png?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9MTQyMCIsInBhdGgiOiIvZi80Zjc3MDVlYy04YzQ5LTRlZWQtYTU2ZS1jMjFmMzk4NTI1NGMvZGFoNDNjeS1hOGUxMjFjYi05MzRhLTQwZjYtOTdjNy1mYTJkNzcxMzBkZDUucG5nIiwid2lkdGgiOiI8PTEwMjQifV1dLCJhdWQiOlsidXJuOnNlcnZpY2U6aW1hZ2Uub3BlcmF0aW9ucyJdfQ.364HskpTM11MwvEzmMXHqIkEbcA318yjhAaLQ9LsH0E"),
+    url("/card-back.svg");
+}

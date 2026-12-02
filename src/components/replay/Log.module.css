@@ -1,0 +1,271 @@
+.col {
+  border-right: 1px solid var(--line);
+  background: var(--panel);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px 6px max(16px, env(safe-area-inset-left, 0px));
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.head h2 {
+  font: inherit;
+  margin: 0;
+}
+.count {
+  margin-left: auto;
+  font-weight: 500;
+}
+.collapse,
+.miniBtn {
+  appearance: none;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.collapse {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+}
+.collapse:hover,
+.miniBtn:hover {
+  color: var(--fg);
+  background: color-mix(in srgb, var(--fg) 6%, transparent);
+}
+
+/* Collapsed: a thin strip with the current line / total lines over a vertical track of the turns. */
+.mini {
+  display: block;
+}
+.miniBtn {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  justify-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  padding: 10px 0 14px;
+}
+.chev {
+  display: block;
+}
+.miniNum {
+  display: grid;
+  justify-items: center;
+  font: 11px/1.25 var(--font-mono, ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
+}
+.miniNum b {
+  color: var(--fg);
+  font-weight: 600;
+}
+.miniNum span {
+  border-top: 1px solid var(--line);
+  padding-top: 1px;
+}
+.track {
+  position: relative;
+  width: 6px;
+  height: 100%;
+  min-height: 80px;
+  border-radius: 99px;
+  background: var(--line);
+  overflow: hidden;
+}
+.trackSeg {
+  position: absolute;
+  inset-inline: 0;
+  top: var(--a, 0);
+  height: var(--b);
+}
+.trackSeg {
+  background: var(--pc, var(--muted));
+  opacity: 0.25;
+}
+/* Turns already reached are solid; the rest stay faint. */
+.trackSeg[data-past] {
+  opacity: 0.9;
+}
+.trackSeg + .trackSeg {
+  border-top: 1px solid var(--panel);
+}
+.trackHead {
+  position: absolute;
+  inset-inline: 0;
+  top: var(--a);
+  height: 4px;
+  margin-top: -2px;
+  background: var(--fg);
+}
+.log {
+  position: relative;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 12px;
+}
+.row {
+  /* Keep rows clear of the sticky turn header when scrolled into view. */
+  scroll-margin-top: 44px;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: none;
+  color: inherit;
+  padding: 5px max(16px, env(safe-area-inset-right, 0px)) 5px 16px;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.38;
+  cursor: pointer;
+  align-items: start;
+}
+.row:hover {
+  background: color-mix(in srgb, var(--fg) 5%, transparent);
+}
+.ln {
+  font: 11px/1.7 var(--font-mono, ui-monospace, monospace);
+  color: var(--muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.d1 .tx {
+  padding-left: 12px;
+}
+.d2 .tx {
+  padding-left: 24px;
+}
+.dt {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+/* Not yet reached: muted, still readable (people scan ahead). Opacity here fell to 2-3:1. */
+.fut {
+  color: var(--muted);
+}
+.fut :global(.pn) {
+  color: color-mix(in srgb, var(--pc) 70%, var(--muted));
+}
+.cur {
+  background: var(--cur);
+  opacity: 1;
+  box-shadow: inset 3px 0 0 var(--focus);
+}
+.turn {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  padding-top: 12px;
+  padding-bottom: 5px;
+  font-family: var(--font-display, inherit);
+  font-weight: 700;
+  font-size: 13.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--pc, var(--fg));
+}
+.turn.cur {
+  background: var(--cur);
+}
+.tag {
+  font: 600 9.5px/1.5 var(--font-mono, ui-monospace, monospace);
+  padding: 0 5px;
+  border-radius: 3px;
+  border: 1px solid currentColor;
+  color: var(--muted);
+  margin-top: 2px;
+  letter-spacing: 0.04em;
+}
+.atk {
+  color: var(--fg);
+}
+.ko {
+  color: var(--dmg);
+}
+.prize {
+  color: var(--focus);
+}
+.win {
+  background: var(--focus);
+  border-color: var(--focus);
+  color: var(--accent-ink, var(--bg));
+}
+
+@media (max-width: 860px) {
+  .col {
+    /* Block, not grid: in the auto-height mobile page a minmax(0, 1fr) row collapses to 0. */
+    display: block;
+    border-right: 0;
+    border-top: 1px solid var(--line);
+  }
+  /* Below the board on phones, the collapsed strip lies flat: count, then a horizontal track. */
+  .miniBtn {
+    grid-template-rows: none;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    align-items: center;
+    padding: 10px 16px;
+  }
+  .chev,
+  .collapse svg {
+    transform: rotate(90deg);
+  }
+  .miniNum {
+    display: flex;
+    gap: 4px;
+  }
+  .miniNum span {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .miniNum span::before {
+    content: "/ ";
+  }
+  .track {
+    width: 100%;
+    height: 6px;
+    min-height: 0;
+  }
+  .trackSeg {
+    inset-inline: auto;
+    inset-block: 0;
+    left: var(--a, 0);
+    width: var(--b);
+    height: auto;
+  }
+  .trackSeg + .trackSeg {
+    border-top: 0;
+    border-left: 1px solid var(--panel);
+  }
+  .trackHead {
+    left: var(--a);
+    right: auto;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    height: auto;
+    margin: 0 0 0 -2px;
+  }
+  .log {
+    max-height: 60vh;
+  }
+}

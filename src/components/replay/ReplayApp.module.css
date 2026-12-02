@@ -1,0 +1,121 @@
+/* Page grid: a full-height log on the left (collapsible to a thin strip), the board beside it,
+   transport under the board. --log-w also feeds the board's tile-size budget. */
+.app {
+  --log-w: 360px;
+  height: 100dvh;
+  display: grid;
+  grid-template-columns: var(--log-w) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "top top"
+    "log board"
+    "log tr";
+}
+.logCollapsed {
+  --log-w: 52px;
+}
+
+.top {
+  grid-area: top;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding-block: 10px;
+  padding-inline: max(16px, env(safe-area-inset-left, 0px))
+    max(16px, env(safe-area-inset-right, 0px));
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  /* The name is lowercase by design: "reptcgl". */
+  font: 700 23px/1 var(--font-display);
+  letter-spacing: 0.02em;
+  color: inherit;
+  text-decoration: none;
+}
+.match {
+  font: 600 16px var(--font-display);
+  letter-spacing: 0.02em;
+  min-width: 0;
+}
+.vs {
+  color: var(--muted);
+  font-weight: 500;
+  margin-inline: 6px;
+}
+.sampleTag {
+  font: 600 12px var(--font-sans);
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--cur);
+}
+.spacer {
+  flex: 1;
+}
+.badge {
+  display: inline-block;
+  min-width: 18px;
+  margin-left: 4px;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: var(--dmg);
+  color: var(--on-dmg);
+  font: 600 11px/18px var(--font-mono);
+  text-align: center;
+}
+
+.board {
+  grid-area: board;
+  overflow: auto;
+  min-width: 0;
+  padding-block: 14px;
+  padding-inline: max(16px, env(safe-area-inset-left, 0px))
+    max(16px, env(safe-area-inset-right, 0px));
+}
+.log {
+  grid-area: log;
+  min-height: 0;
+  display: grid;
+}
+.transport {
+  grid-area: tr;
+  min-width: 0;
+}
+.empty {
+  grid-column: 1 / -1;
+  grid-row: 2 / -1;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  padding: 16px;
+}
+
+@media (max-width: 860px) {
+  .app {
+    height: auto;
+    min-height: 100dvh;
+    --log-w: 0px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas: "top" "board" "tr" "log";
+  }
+  .board {
+    overflow: visible;
+  }
+  .log {
+    display: block;
+  }
+  .transport {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+  }
+  /* Scrolling something into view (focus, find, scrollIntoView) clears the sticky transport. */
+  :global(html):has(.app) {
+    scroll-padding-bottom: 140px;
+  }
+}
+.note {
+  font: 500 12.5px var(--font-sans);
+  color: var(--muted);
+}

@@ -1,0 +1,277 @@
+Setup
+PedroMZFC chose heads for the opening coin flip.
+PedroMZFC won the coin toss.
+PedroMZFC decided to go first.
+PedroMZFC drew 7 cards for the opening hand.
+- 7 drawn cards.
+brenfreeze drew 7 cards for the opening hand.
+- 7 drawn cards.
+   • Drakloak, Dragapult ex, Poké Pad, Lillie's Determination, Risky Ruins, Drakloak, Dreepy
+PedroMZFC played Riolu to the Active Spot.
+PedroMZFC played Fezandipiti ex to the Bench.
+brenfreeze played Dreepy to the Active Spot.
+
+PedroMZFC's Turn
+PedroMZFC drew a card.
+PedroMZFC played Fighting Gong.
+- PedroMZFC drew Basic Fighting Energy.
+- PedroMZFC shuffled their deck.
+PedroMZFC attached Basic Fighting Energy to Riolu in the Active Spot.
+PedroMZFC ended their turn.
+
+brenfreeze's Turn
+brenfreeze drew Crushing Hammer.
+brenfreeze played Risky Ruins to the Stadium spot.
+brenfreeze played Poké Pad.
+- brenfreeze drew Munkidori.
+- brenfreeze shuffled their deck.
+brenfreeze played Munkidori to the Bench.
+Risky Ruins was activated.
+- brenfreeze put 2 damage counters on brenfreeze's Munkidori.
+brenfreeze played Crushing Hammer.
+- brenfreeze flipped a coin and it landed on heads.
+- Basic Fighting Energy was discarded from PedroMZFC's Riolu.
+brenfreeze played Lillie's Determination.
+- brenfreeze shuffled 3 cards into their deck.
+   • Drakloak, Dragapult ex, Drakloak
+- brenfreeze drew 8 cards.
+   • Poké Pad, Dreepy, Boss's Orders, Judge, Poké Pad, Basic Psychic Energy, Dragapult ex, Boss's Orders
+brenfreeze played Dreepy to the Bench.
+Risky Ruins was activated.
+- brenfreeze put 2 damage counters on brenfreeze's Dreepy.
+brenfreeze attached Basic Psychic Energy to Dreepy in the Active Spot.
+brenfreeze's Dreepy used Petty Grudge on PedroMZFC’s Riolu for 10 damage.
+
+PedroMZFC's Turn
+PedroMZFC drew a card.
+PedroMZFC played Gravity Mountain to the Stadium spot.
+- brenfreeze discarded Risky Ruins.
+PedroMZFC played Hilda.
+- PedroMZFC drew 2 cards.
+   • Mega Lucario ex, Basic Fighting Energy
+- PedroMZFC shuffled their deck.
+PedroMZFC attached Basic Fighting Energy to Riolu in the Active Spot.
+PedroMZFC evolved Riolu to Mega Lucario ex in the Active Spot.
+PedroMZFC's Mega Lucario ex used Aura Jab on brenfreeze’s Dreepy for 130 damage.
+- PedroMZFC attached Basic Fighting Energy to Fezandipiti ex on the Bench.
+brenfreeze's Dreepy was Knocked Out!
+Basic Psychic Energy was discarded from brenfreeze's Dreepy.
+PedroMZFC took a Prize card.
+A card was added to PedroMZFC's hand.
+brenfreeze's Dreepy is now in the Active Spot.
+
+brenfreeze's Turn
+brenfreeze drew Risky Ruins.
+brenfreeze played Poké Pad.
+- brenfreeze drew Drakloak.
+- brenfreeze shuffled their deck.
+brenfreeze evolved Dreepy to Drakloak in the Active Spot.
+brenfreeze's Drakloak used Recon Directive.
+- brenfreeze drew Lillie's Determination.
+brenfreeze played Poké Pad.
+- brenfreeze drew Budew.
+- brenfreeze shuffled their deck.
+brenfreeze played Budew to the Bench.
+brenfreeze played Risky Ruins to the Stadium spot.
+- PedroMZFC discarded Gravity Mountain.
+brenfreeze played Lillie's Determination.
+- brenfreeze shuffled 4 cards into their deck.
+   • Boss's Orders, Judge, Dragapult ex, Boss's Orders
+- brenfreeze drew 8 cards.
+   • Meowth ex, Dragapult ex, Basic Psychic Energy, Boss's Orders, Ultra Ball, Basic Psychic Energy, Buddy-Buddy Poffin, Basic Fire Energy
+brenfreeze played Meowth ex to the Bench.
+brenfreeze's Meowth ex used Last-Ditch Catch.
+- brenfreeze drew Judge.
+- brenfreeze shuffled their deck.
+Risky Ruins was activated.
+- brenfreeze put 2 damage counters on brenfreeze's Meowth ex.
+brenfreeze played Buddy-Buddy Poffin.
+- brenfreeze drew 2 cards and played them to the Bench.
+   • Dreepy, Dreepy
+- brenfreeze shuffled their deck.
+Risky Ruins was activated.
+- brenfreeze put 2 damage counters on brenfreeze's Dreepy.
+- brenfreeze put 2 damage counters on brenfreeze's Dreepy.
+brenfreeze attached Basic Psychic Energy to Drakloak in the Active Spot.
+brenfreeze retreated Drakloak to the Bench.
+- Basic Psychic Energy was discarded from brenfreeze's Drakloak.
+brenfreeze's Budew is now in the Active Spot.
+brenfreeze's Budew used Itchy Pollen on PedroMZFC’s Mega Lucario ex for 10 damage.
+
+PedroMZFC's Turn
+PedroMZFC drew a card.
+PedroMZFC played Meowth ex to the Bench.
+PedroMZFC's Meowth ex used Last-Ditch Catch.
+- PedroMZFC drew Lillie's Determination.
+- PedroMZFC shuffled their deck.
+Risky Ruins was activated.
+- PedroMZFC put 2 damage counters on brenfreeze's Meowth ex.
+PedroMZFC played Boss's Orders.
+- brenfreeze's Drakloak was switched with brenfreeze's Budew to become the Active Pokémon.
+brenfreeze's Drakloak is now in the Active Spot.
+PedroMZFC's Mega Lucario ex used Aura Jab on brenfreeze’s Drakloak for 130 damage.
+brenfreeze's Drakloak was Knocked Out!
+Dreepy was discarded from brenfreeze's Drakloak.
+PedroMZFC took a Prize card.
+A card was added to PedroMZFC's hand.
+brenfreeze's Budew is now in the Active Spot.
+
+brenfreeze's Turn
+brenfreeze drew Crushing Hammer.
+brenfreeze played Crushing Hammer.
+- brenfreeze flipped a coin and it landed on tails.
+brenfreeze attached Basic Fire Energy to Dreepy on the Bench.
+brenfreeze played Judge.
+- brenfreeze shuffled 4 cards into their deck.
+   • Dragapult ex, Basic Psychic Energy, Boss's Orders, Ultra Ball
+- PedroMZFC shuffled 6 cards into their deck.
+- brenfreeze drew 4 cards.
+   • Ultra Ball, Drakloak, Ultra Ball, Dunsparce
+- PedroMZFC drew 4 cards.
+brenfreeze evolved Dreepy to Drakloak on the Bench.
+brenfreeze played Dunsparce to the Bench.
+Risky Ruins was activated.
+- brenfreeze put 2 damage counters on brenfreeze's Dunsparce.
+brenfreeze's Drakloak used Recon Directive.
+- brenfreeze drew Buddy-Buddy Poffin.
+brenfreeze played Ultra Ball.
+- brenfreeze discarded 2 cards.
+   • Ultra Ball, Buddy-Buddy Poffin
+- brenfreeze drew Drakloak.
+- brenfreeze shuffled their deck.
+brenfreeze evolved Dreepy to Drakloak on the Bench.
+brenfreeze's Drakloak used Recon Directive.
+- brenfreeze drew Boss's Orders.
+brenfreeze's Budew used Itchy Pollen on PedroMZFC’s Mega Lucario ex for 10 damage.
+
+PedroMZFC's Turn
+PedroMZFC drew a card.
+PedroMZFC attached Basic Fighting Energy to Mega Lucario ex in the Active Spot.
+PedroMZFC played Lillie's Determination.
+- PedroMZFC shuffled 3 cards into their deck.
+- PedroMZFC drew 6 cards.
+PedroMZFC played Okidogi to the Bench.
+Risky Ruins was activated.
+- PedroMZFC put 2 damage counters on brenfreeze's Okidogi.
+PedroMZFC's Mega Lucario ex used Aura Jab on brenfreeze’s Budew for 130 damage.
+brenfreeze's Budew was Knocked Out!
+PedroMZFC took a Prize card.
+A card was added to PedroMZFC's hand.
+brenfreeze's Drakloak is now in the Active Spot.
+
+brenfreeze's Turn
+brenfreeze drew Lillie's Determination.
+brenfreeze played Lillie's Determination.
+- brenfreeze shuffled Boss's Orders into their deck.
+- brenfreeze drew 8 cards.
+   • Ultra Ball, Buddy-Buddy Poffin, Munkidori, Jamming Tower, Basic Darkness Energy, Crushing Hammer, Dragapult ex, Boss's Orders
+brenfreeze's Drakloak used Recon Directive.
+- brenfreeze drew Fezandipiti ex.
+brenfreeze's Drakloak used Recon Directive.
+- brenfreeze drew Lillie's Determination.
+brenfreeze played Fezandipiti ex to the Bench.
+brenfreeze's Fezandipiti ex used Flip the Script.
+- brenfreeze drew 3 cards.
+   • Buddy-Buddy Poffin, Boss's Orders, Rosa's Encouragement
+brenfreeze played Ultra Ball.
+- brenfreeze discarded 2 cards.
+   • Buddy-Buddy Poffin, Buddy-Buddy Poffin
+- brenfreeze drew Dragapult ex.
+- brenfreeze shuffled their deck.
+brenfreeze evolved Drakloak to Dragapult ex in the Active Spot.
+brenfreeze evolved Drakloak to Dragapult ex on the Bench.
+brenfreeze attached Basic Darkness Energy to Munkidori on the Bench.
+brenfreeze played Crushing Hammer.
+- brenfreeze flipped a coin and it landed on heads.
+- Basic Fighting Energy was discarded from PedroMZFC's Mega Lucario ex.
+brenfreeze's Munkidori used Adrena-Brain.
+- brenfreeze moved 2 damage counters from brenfreeze's Dragapult ex to brenfreeze's Mega Lucario ex.
+brenfreeze's Dragapult ex used Jet Headbutt on PedroMZFC’s Mega Lucario ex for 70 damage.
+
+PedroMZFC's Turn
+PedroMZFC drew a card.
+PedroMZFC played Fighting Gong.
+- PedroMZFC drew Basic Fighting Energy.
+- PedroMZFC shuffled their deck.
+PedroMZFC attached Basic Fighting Energy to Mega Lucario ex in the Active Spot.
+PedroMZFC played Premium Power Pro.
+PedroMZFC played Premium Power Pro.
+PedroMZFC's Mega Lucario ex used Mega Brave on brenfreeze’s Dragapult ex for 330 damage.
+- Damage breakdown:
+   • Base damage: 270 damage
+   • (Item) Premium Power Pro: 30 damage
+   • (Item) Premium Power Pro: 30 damage
+   • Total damage: 330 damage
+
+brenfreeze's Dragapult ex was Knocked Out!
+- 3 cards were discarded from brenfreeze's Dragapult ex.
+   • Basic Fire Energy, Drakloak, Dreepy
+PedroMZFC took 2 Prize cards.
+A card was added to PedroMZFC's hand.
+A card was added to PedroMZFC's hand.
+brenfreeze's Dragapult ex is now in the Active Spot.
+
+brenfreeze's Turn
+brenfreeze drew Basic Fire Energy.
+brenfreeze's Fezandipiti ex used Flip the Script.
+- brenfreeze drew 3 cards.
+   • Crispin, Dragapult ex, Basic Fire Energy
+brenfreeze played Rosa's Encouragement.
+- brenfreeze attached Basic Psychic Energy to Dragapult ex in the Active Spot.
+- brenfreeze attached Basic Fire Energy to Dragapult ex in the Active Spot.
+brenfreeze's Munkidori used Adrena-Brain.
+- brenfreeze moved 2 damage counters from brenfreeze's Dragapult ex to brenfreeze's Mega Lucario ex.
+brenfreeze's Dragapult ex used Phantom Dive on PedroMZFC’s Mega Lucario ex for 200 damage.
+- brenfreeze put 6 damage counters on brenfreeze's Okidogi.
+PedroMZFC's Mega Lucario ex was Knocked Out!
+- 3 cards were discarded from PedroMZFC's Mega Lucario ex.
+   • Basic Fighting Energy, Basic Fighting Energy, Riolu
+brenfreeze took 3 Prize cards.
+Night Stretcher was added to brenfreeze's hand.
+Basic Darkness Energy was added to brenfreeze's hand.
+Dudunsparce was added to brenfreeze's hand.
+PedroMZFC's Okidogi is now in the Active Spot.
+
+PedroMZFC's Turn
+PedroMZFC drew a card.
+PedroMZFC played Gravity Mountain to the Stadium spot.
+- brenfreeze discarded Risky Ruins.
+PedroMZFC played Fighting Gong.
+- PedroMZFC drew Riolu.
+- PedroMZFC shuffled their deck.
+PedroMZFC played Riolu to the Bench.
+PedroMZFC played Tarragon.
+- PedroMZFC moved PedroMZFC's 4 cards to their hand.
+   • Basic Fighting Energy, Basic Fighting Energy, Basic Fighting Energy, Riolu
+PedroMZFC attached Basic Fighting Energy to Riolu on the Bench.
+PedroMZFC attached Maximum Belt to Riolu on the Bench.
+PedroMZFC played Riolu to the Bench.
+PedroMZFC's Fezandipiti ex used Flip the Script.
+- PedroMZFC drew 3 cards.
+PedroMZFC ended their turn.
+
+brenfreeze's Turn
+brenfreeze drew Crispin.
+brenfreeze played Jamming Tower to the Stadium spot.
+- PedroMZFC discarded Gravity Mountain.
+brenfreeze evolved Dunsparce to Dudunsparce on the Bench.
+brenfreeze played Dudunsparce.
+- brenfreeze drew 3 cards.
+   • Basic Darkness Energy, Basic Psychic Energy, Night Stretcher
+- brenfreeze shuffled 2 cards into their deck.
+   • Dudunsparce, Dunsparce
+brenfreeze played Boss's Orders.
+- PedroMZFC's Fezandipiti ex was switched with PedroMZFC's Okidogi to become the Active Pokémon.
+PedroMZFC's Fezandipiti ex is now in the Active Spot.
+brenfreeze's Munkidori used Adrena-Brain.
+- brenfreeze moved 2 damage counters from brenfreeze's Munkidori to brenfreeze's Fezandipiti ex.
+brenfreeze's Dragapult ex used Phantom Dive on PedroMZFC’s Fezandipiti ex for 200 damage.
+- brenfreeze put 6 damage counters on brenfreeze's Okidogi.
+PedroMZFC's Fezandipiti ex was Knocked Out!
+Basic Fighting Energy was discarded from PedroMZFC's Fezandipiti ex.
+PedroMZFC's Okidogi was Knocked Out!
+brenfreeze took 3 Prize cards.
+Boss's Orders was added to brenfreeze's hand.
+Budew was added to brenfreeze's hand.
+Secret Box was added to brenfreeze's hand.
+All Prize cards taken. brenfreeze wins.

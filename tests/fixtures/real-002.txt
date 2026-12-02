@@ -1,0 +1,285 @@
+Setup
+brenfreeze chose tails for the opening coin flip.
+asandy0 won the coin toss.
+asandy0 decided to go second.
+brenfreeze drew 7 cards for the opening hand.
+- 7 drawn cards.
+   • (me2_94) Wondrous Patch, (zsv10-5_86) Prism Energy, (zsv10-5_84) Pokégear 3.0, (mee_4) Basic Lightning Energy, (sv9_56) Lillie's Clefairy ex, (mee_5) Basic Psychic Energy, (me1_114) Boss's Orders
+asandy0 drew 7 cards for the opening hand.
+- 7 drawn cards.
+brenfreeze played (sv9_56) Lillie's Clefairy ex to the Active Spot.
+asandy0 played (me1_76) Riolu to the Active Spot.
+
+brenfreeze's Turn
+brenfreeze drew (rsv10-5_80) Brave Bangle.
+brenfreeze played (zsv10-5_84) Pokégear 3.0.
+- brenfreeze drew (me1_119) Lillie's Determination.
+- brenfreeze shuffled their deck.
+brenfreeze attached (mee_5) Basic Psychic Energy to (sv9_56) Lillie's Clefairy ex in the Active Spot.
+brenfreeze ended their turn.
+
+asandy0's Turn
+asandy0 drew a card.
+asandy0 attached (mee_6) Basic Fighting Energy to (me1_76) Riolu in the Active Spot.
+asandy0 played (me5-5_126) Poké Pad.
+- asandy0 drew (sv10_143) Steven's Beldum.
+- asandy0 shuffled their deck.
+asandy0 played (sv10_143) Steven's Beldum to the Bench.
+asandy0's (me1_76) Riolu used Accelerating Stab on brenfreeze’s (sv9_56) Lillie's Clefairy ex for 30 damage.
+
+brenfreeze's Turn
+brenfreeze drew (mee_6) Basic Fighting Energy.
+brenfreeze attached (mee_6) Basic Fighting Energy to (sv9_56) Lillie's Clefairy ex in the Active Spot.
+brenfreeze played (me1_119) Lillie's Determination.
+- brenfreeze shuffled 5 cards into their deck.
+   • (me2_94) Wondrous Patch, (zsv10-5_86) Prism Energy, (mee_4) Basic Lightning Energy, (me1_114) Boss's Orders, (rsv10-5_80) Brave Bangle
+- brenfreeze drew 8 cards.
+   • (me6_85) Tornadus, (me1_119) Lillie's Determination, (me1_119) Lillie's Determination, (me6_54) Landorus, (me1_131) Ultra Ball, (me6_35) Thundurus, (me6_54) Landorus, (sv9_146) Brock's Scouting
+brenfreeze played (me6_54) Landorus to the Bench.
+brenfreeze played (me6_35) Thundurus to the Bench.
+brenfreeze played (me6_85) Tornadus to the Bench.
+brenfreeze played (me1_131) Ultra Ball.
+- brenfreeze discarded 2 cards.
+   • (me1_119) Lillie's Determination, (sv9_146) Brock's Scouting
+- brenfreeze drew (me6_48) Enamorus.
+- brenfreeze shuffled their deck.
+brenfreeze played (me6_48) Enamorus to the Bench.
+brenfreeze played (me6_54) Landorus to the Bench.
+brenfreeze's (sv9_56) Lillie's Clefairy ex used Full Moon Rondo on asandy0’s (me1_76) Riolu for 280 damage. asandy0's (me1_76) Riolu took 140 more damage because of Psychic Weakness.
+- Damage breakdown:
+   • Base damage: 20 damage
+   • 6 Benched Pokémon: 120 damage
+   • Weakness to Psychic: 140 damage
+   • Total damage: 280 damage
+
+asandy0's (me1_76) Riolu was Knocked Out!
+(mee_6) Basic Fighting Energy was discarded from asandy0's (me1_76) Riolu.
+brenfreeze took a Prize card.
+(me1_114) Boss's Orders was added to brenfreeze's hand.
+asandy0's (sv10_143) Steven's Beldum is now in the Active Spot.
+
+asandy0's Turn
+asandy0 drew a card.
+asandy0 attached (mee_16) Basic Metal Energy to (sv10_143) Steven's Beldum in the Active Spot.
+asandy0 played (me1_114) Boss's Orders.
+- brenfreeze's (me6_85) Tornadus was switched with brenfreeze's (sv9_56) Lillie's Clefairy ex to become the Active Pokémon.
+brenfreeze's (me6_85) Tornadus is now in the Active Spot.
+asandy0 played (me5-5_126) Poké Pad.
+- asandy0 drew (sv10_144) Steven's Metang.
+- asandy0 shuffled their deck.
+asandy0 evolved (sv10_143) Steven's Beldum to (sv10_144) Steven's Metang in the Active Spot.
+asandy0 ended their turn.
+
+brenfreeze's Turn
+brenfreeze drew (me6_85) Tornadus.
+brenfreeze played (me1_119) Lillie's Determination.
+- brenfreeze shuffled 2 cards into their deck.
+   • (me1_114) Boss's Orders, (me6_85) Tornadus
+- brenfreeze drew 6 cards.
+   • (me3_113) Poké Pad, (me6_54) Landorus, (sv7_133) Crispin, (mee_6) Basic Fighting Energy, (rsv10-5_80) Brave Bangle, (rsv10-5_80) Brave Bangle
+brenfreeze attached (rsv10-5_80) Brave Bangle to (me6_85) Tornadus in the Active Spot.
+brenfreeze attached (mee_6) Basic Fighting Energy to (me6_54) Landorus on the Bench.
+brenfreeze's (me6_85) Tornadus used Corkscrew Dive on asandy0’s (sv10_144) Steven's Metang for 70 damage.
+- brenfreeze drew 2 cards.
+   • (sv6-5_61) Night Stretcher, (me6_85) Tornadus
+
+asandy0's Turn
+asandy0 drew a card.
+asandy0 evolved (sv10_144) Steven's Metang to (sv10_145) Steven's Metagross ex in the Active Spot.
+asandy0's (sv10_145) Steven's Metagross ex used X-Boot.
+- asandy0 attached (mee_13) Basic Psychic Energy to (sv10_145) Steven's Metagross ex in the Active Spot.
+- asandy0 attached (mee_16) Basic Metal Energy to (sv10_145) Steven's Metagross ex in the Active Spot.
+- asandy0 shuffled their deck.
+asandy0 played (sv10_176) Team Rocket's Petrel.
+- asandy0 drew (me1_114) Boss's Orders.
+- asandy0 shuffled their deck.
+asandy0's (sv10_145) Steven's Metagross ex used Metal Stomp on brenfreeze’s (me6_85) Tornadus for 200 damage.
+brenfreeze's (me6_85) Tornadus was Knocked Out!
+(rsv10-5_80) Brave Bangle was discarded from brenfreeze's (me6_85) Tornadus.
+asandy0 took a Prize card.
+A card was added to asandy0's hand.
+brenfreeze's (sv9_56) Lillie's Clefairy ex is now in the Active Spot.
+
+brenfreeze's Turn
+brenfreeze drew (mee_4) Basic Lightning Energy.
+brenfreeze played (sv6-5_61) Night Stretcher.
+- brenfreeze moved brenfreeze's (me6_85) Tornadus to their hand.
+brenfreeze played (me6_85) Tornadus to the Bench.
+brenfreeze attached (rsv10-5_80) Brave Bangle to (sv9_56) Lillie's Clefairy ex in the Active Spot.
+brenfreeze played (sv7_133) Crispin.
+- brenfreeze drew (mee_4) Basic Lightning Energy.
+- brenfreeze attached (mee_5) Basic Psychic Energy to (me6_48) Enamorus on the Bench.
+- brenfreeze shuffled their deck.
+brenfreeze attached (mee_4) Basic Lightning Energy to (me6_35) Thundurus on the Bench.
+brenfreeze's (sv9_56) Lillie's Clefairy ex used Full Moon Rondo on asandy0’s (sv10_145) Steven's Metagross ex for 120 damage.
+- Damage breakdown:
+   • Base damage: 20 damage
+   • 5 Benched Pokémon: 100 damage
+   • Total damage: 120 damage
+
+
+asandy0's Turn
+asandy0 drew a card.
+asandy0 played (sv6-5_38) Fezandipiti ex to the Bench.
+asandy0's (sv10_145) Steven's Metagross ex used X-Boot.
+- asandy0 attached (mee_13) Basic Psychic Energy to (sv10_145) Steven's Metagross ex in the Active Spot.
+- asandy0 attached (mee_16) Basic Metal Energy to (sv10_145) Steven's Metagross ex in the Active Spot.
+- asandy0 shuffled their deck.
+asandy0 attached (mee_13) Basic Psychic Energy to (sv10_145) Steven's Metagross ex in the Active Spot.
+asandy0's (sv10_145) Steven's Metagross ex used Metal Stomp on brenfreeze’s (sv9_56) Lillie's Clefairy ex for 400 damage. brenfreeze's (sv9_56) Lillie's Clefairy ex took 200 more damage because of Metal Weakness.
+- Damage breakdown:
+   • Base damage: 200 damage
+   • Weakness to Metal: 200 damage
+   • Total damage: 400 damage
+
+brenfreeze's (sv9_56) Lillie's Clefairy ex was Knocked Out!
+- 3 cards were discarded from brenfreeze's (sv9_56) Lillie's Clefairy ex.
+   • (mee_5) Basic Psychic Energy, (mee_6) Basic Fighting Energy, (rsv10-5_80) Brave Bangle
+asandy0 took 2 Prize cards.
+A card was added to asandy0's hand.
+A card was added to asandy0's hand.
+brenfreeze's (me6_54) Landorus is now in the Active Spot.
+
+brenfreeze's Turn
+brenfreeze drew (me2_94) Wondrous Patch.
+brenfreeze played (me2_94) Wondrous Patch.
+- brenfreeze attached (mee_5) Basic Psychic Energy to (me6_48) Enamorus on the Bench.
+brenfreeze played (me3_113) Poké Pad.
+- brenfreeze drew (me6_48) Enamorus.
+- brenfreeze shuffled their deck.
+brenfreeze played (me6_48) Enamorus to the Bench.
+brenfreeze attached (mee_4) Basic Lightning Energy to (me6_54) Landorus in the Active Spot.
+brenfreeze retreated (me6_54) Landorus to the Bench.
+- 2 cards were discarded from brenfreeze's (me6_54) Landorus.
+   • (mee_6) Basic Fighting Energy, (mee_4) Basic Lightning Energy
+brenfreeze's (me6_48) Enamorus is now in the Active Spot.
+brenfreeze's (me6_48) Enamorus used Rising Heart on asandy0’s (sv10_145) Steven's Metagross ex for 200 damage.
+- Damage breakdown:
+   • Base damage: 100 damage
+   • Pokémon ex: 100 damage
+   • Total damage: 200 damage
+
+asandy0's (sv10_145) Steven's Metagross ex was Knocked Out!
+- 8 cards were discarded from asandy0's (sv10_145) Steven's Metagross ex.
+   • (mee_16) Basic Metal Energy, (mee_13) Basic Psychic Energy, (mee_16) Basic Metal Energy, (mee_13) Basic Psychic Energy, (mee_16) Basic Metal Energy, (mee_13) Basic Psychic Energy, (sv10_144) Steven's Metang, (sv10_143) Steven's Beldum
+brenfreeze took 2 Prize cards.
+(me2-5_216) Prism Energy was added to brenfreeze's hand.
+(me3_62) Meowth ex was added to brenfreeze's hand.
+asandy0's (sv6-5_38) Fezandipiti ex is now in the Active Spot.
+
+asandy0's Turn
+asandy0 drew a card.
+asandy0 played (rsv10-5_84) Hilda.
+- asandy0 drew 2 cards.
+   • (me1_77) Mega Lucario ex, (mee_6) Basic Fighting Energy
+- asandy0 shuffled their deck.
+asandy0 attached (sv5_162) Neo Upper Energy to (sv6-5_38) Fezandipiti ex in the Active Spot.
+asandy0's (sv6-5_38) Fezandipiti ex used Flip the Script.
+- asandy0 drew 3 cards.
+asandy0 played (zsv10-5_67) Genesect ex to the Bench.
+asandy0's (zsv10-5_67) Genesect ex used Metallic Signal.
+- asandy0 drew 2 cards.
+   • (sv10_144) Steven's Metang, (sv10_145) Steven's Metagross ex
+- asandy0 shuffled their deck.
+asandy0 ended their turn.
+
+brenfreeze's Turn
+brenfreeze drew (me1_131) Ultra Ball.
+brenfreeze attached (me2-5_216) Prism Energy to (me6_48) Enamorus on the Bench.
+brenfreeze's (me6_48) Enamorus used Rising Heart on asandy0’s (sv6-5_38) Fezandipiti ex for 200 damage.
+- Damage breakdown:
+   • Base damage: 100 damage
+   • Pokémon ex: 100 damage
+   • Total damage: 200 damage
+
+
+asandy0's Turn
+asandy0 drew a card.
+asandy0 attached (zsv10-5_86) Prism Energy to (sv6-5_38) Fezandipiti ex in the Active Spot.
+asandy0's (zsv10-5_67) Genesect ex used Metallic Signal.
+- asandy0 shuffled their deck.
+asandy0 retreated (sv6-5_38) Fezandipiti ex to the Bench.
+- (zsv10-5_86) Prism Energy was discarded from asandy0's (sv6-5_38) Fezandipiti ex.
+asandy0's (zsv10-5_67) Genesect ex is now in the Active Spot.
+asandy0 played (me1_119) Lillie's Determination.
+- asandy0 shuffled 9 cards into their deck.
+- asandy0 drew 6 cards.
+asandy0 played (me5-5_66) Mew ex to the Bench.
+asandy0 played (sv6-5_61) Night Stretcher.
+- asandy0 moved asandy0's (me1_76) Riolu to their hand.
+asandy0 played (me1_76) Riolu to the Bench.
+asandy0 played (sv5_144) Buddy-Buddy Poffin.
+- asandy0 drew 2 cards and played them to the Bench.
+   • (sv10_143) Steven's Beldum, (sv8_117) Deino
+- asandy0 shuffled their deck.
+asandy0 ended their turn.
+
+brenfreeze's Turn
+brenfreeze drew (me3_113) Poké Pad.
+brenfreeze's (me6_48) Enamorus used Rising Heart on asandy0’s (zsv10-5_67) Genesect ex for 200 damage.
+- Damage breakdown:
+   • Base damage: 100 damage
+   • Pokémon ex: 100 damage
+   • Total damage: 200 damage
+
+
+asandy0's Turn
+asandy0 drew a card.
+asandy0 evolved (sv8_117) Deino to (sv8_118) Zweilous on the Bench.
+asandy0 evolved (me1_76) Riolu to (me1_77) Mega Lucario ex on the Bench.
+asandy0's (zsv10-5_67) Genesect ex used Metallic Signal.
+- asandy0 drew 2 cards.
+   • (sv10_144) Steven's Metang, (sv10_145) Steven's Metagross ex
+- asandy0 shuffled their deck.
+asandy0 evolved (sv10_143) Steven's Beldum to (sv10_144) Steven's Metang on the Bench.
+asandy0 attached (mee_1) Basic Grass Energy to (sv6-5_38) Fezandipiti ex on the Bench.
+asandy0 ended their turn.
+
+brenfreeze's Turn
+brenfreeze drew (me1_114) Boss's Orders.
+brenfreeze's (me6_48) Enamorus used Rising Heart on asandy0’s (zsv10-5_67) Genesect ex for 200 damage.
+- Damage breakdown:
+   • Base damage: 100 damage
+   • Pokémon ex: 100 damage
+   • Total damage: 200 damage
+
+asandy0's (zsv10-5_67) Genesect ex was Knocked Out!
+brenfreeze took 2 Prize cards.
+(zsv10-5_86) Prism Energy was added to brenfreeze's hand.
+(sv7_133) Crispin was added to brenfreeze's hand.
+asandy0's (me1_77) Mega Lucario ex is now in the Active Spot.
+
+asandy0's Turn
+asandy0 drew a card.
+asandy0 evolved (sv10_144) Steven's Metang to (sv10_145) Steven's Metagross ex on the Bench.
+asandy0's (sv10_145) Steven's Metagross ex used X-Boot.
+- asandy0 attached (mee_8) Basic Metal Energy to (sv10_145) Steven's Metagross ex on the Bench.
+- asandy0 shuffled their deck.
+asandy0's (sv6-5_38) Fezandipiti ex used Flip the Script.
+- asandy0 drew 3 cards.
+asandy0 played (me1_114) Boss's Orders.
+- brenfreeze's (me6_85) Tornadus was switched with brenfreeze's (me6_48) Enamorus to become the Active Pokémon.
+brenfreeze's (me6_85) Tornadus is now in the Active Spot.
+asandy0 played (zsv10-5_67) Genesect ex to the Bench.
+asandy0's (zsv10-5_67) Genesect ex used Metallic Signal.
+- asandy0 shuffled their deck.
+asandy0 ended their turn.
+
+brenfreeze's Turn
+brenfreeze drew (me3_113) Poké Pad.
+brenfreeze attached (zsv10-5_86) Prism Energy to (me6_85) Tornadus in the Active Spot.
+brenfreeze retreated (me6_85) Tornadus to the Bench.
+- (zsv10-5_86) Prism Energy was discarded from brenfreeze's (me6_85) Tornadus.
+brenfreeze's (me6_48) Enamorus is now in the Active Spot.
+brenfreeze's (me6_48) Enamorus used Rising Heart on asandy0’s (me1_77) Mega Lucario ex for 400 damage. asandy0's (me1_77) Mega Lucario ex took 200 more damage because of Psychic Weakness.
+- Damage breakdown:
+   • Base damage: 100 damage
+   • Pokémon ex: 100 damage
+   • Weakness to Psychic: 200 damage
+   • Total damage: 400 damage
+
+asandy0's (me1_77) Mega Lucario ex was Knocked Out!
+(me1_76) Riolu was discarded from asandy0's (me1_77) Mega Lucario ex.
+brenfreeze took a Prize card.
+(me6_48) Enamorus was added to brenfreeze's hand.
+All Prize cards taken. brenfreeze wins.

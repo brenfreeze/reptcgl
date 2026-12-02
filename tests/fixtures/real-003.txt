@@ -1,0 +1,290 @@
+Setup
+brenfreeze chose tails for the opening coin flip.
+brenfreeze won the coin toss.
+brenfreeze decided to go second.
+brenfreeze drew 7 cards for the opening hand.
+- 7 drawn cards.
+   • (rsv10-5_80) Brave Bangle, (me6_35) Thundurus, (me6_54) Landorus, (me6_54) Landorus, (sv7_133) Crispin, (mee_6) Basic Fighting Energy, (me1_119) Lillie's Determination
+Venom_89 drew 7 cards for the opening hand.
+- 7 drawn cards.
+brenfreeze played (me6_54) Landorus to the Active Spot.
+brenfreeze played (me6_35) Thundurus to the Bench.
+brenfreeze played (me6_54) Landorus to the Bench.
+Venom_89 played (me5-5_121) Lugia to the Active Spot.
+
+Venom_89's Turn
+Venom_89 drew a card.
+Venom_89 attached (mee_2) Basic Fire Energy to (me5-5_121) Lugia in the Active Spot.
+Venom_89 ended their turn.
+
+brenfreeze's Turn
+brenfreeze drew (zsv10-5_84) Pokégear 3.0.
+brenfreeze played (me1_119) Lillie's Determination.
+- brenfreeze shuffled 4 cards into their deck.
+   • (rsv10-5_80) Brave Bangle, (sv7_133) Crispin, (mee_6) Basic Fighting Energy, (zsv10-5_84) Pokégear 3.0
+- brenfreeze drew 8 cards.
+   • (me6_48) Enamorus, (rsv10-5_80) Brave Bangle, (rsv10-5_80) Brave Bangle, (me6_35) Thundurus, (mee_6) Basic Fighting Energy, (mee_5) Basic Psychic Energy, (me2-5_216) Prism Energy, (zsv10-5_86) Prism Energy
+brenfreeze played (me6_48) Enamorus to the Bench.
+brenfreeze attached (zsv10-5_86) Prism Energy to (me6_35) Thundurus on the Bench.
+brenfreeze attached (rsv10-5_80) Brave Bangle to (me6_35) Thundurus on the Bench.
+brenfreeze played (me6_35) Thundurus to the Bench.
+brenfreeze ended their turn.
+
+Venom_89's Turn
+Venom_89 drew a card.
+Venom_89 played (me2-5_203_ph) Team Rocket's Factory to the Stadium spot.
+Venom_89 played (sv10_176) Team Rocket's Petrel.
+- Venom_89 drew (sv8_185) Precious Trolley.
+- Venom_89 shuffled their deck.
+Venom_89 played (sv8_185) Precious Trolley.
+- Venom_89 drew 5 cards and played them to the Bench.
+   • (me5-5_18) Articuno, (me5-5_55) Zapdos, (me5-5_11) Moltres, (sv8_76) Latias ex, (me6_84) Mega Rayquaza ex
+- Venom_89 shuffled their deck.
+Venom_89 played Team Rocket's Factory.
+- Venom_89 drew 2 cards.
+Venom_89 played (me6_90) Adventure Lantern.
+- Venom_89 drew 2 cards.
+   • (mee_2) Basic Fire Energy, (mee_4) Basic Lightning Energy
+- Venom_89 shuffled their deck.
+Venom_89 played (me6_90) Adventure Lantern.
+- Venom_89 drew 2 cards.
+   • (mee_2) Basic Fire Energy, (mee_4) Basic Lightning Energy
+- Venom_89 shuffled their deck.
+Venom_89's (me5-5_55) Zapdos used Flash-Pop Flapping.
+- Venom_89 attached (mee_4) Basic Lightning Energy to (me5-5_55) Zapdos on the Bench.
+Venom_89's (me5-5_11) Moltres used Fiery Flapping.
+- Venom_89 attached (mee_2) Basic Fire Energy to (me5-5_11) Moltres on the Bench.
+Venom_89 attached (mee_2) Basic Fire Energy to (me6_84) Mega Rayquaza ex on the Bench.
+Venom_89 ended their turn.
+
+brenfreeze's Turn
+brenfreeze drew (me3_113) Poké Pad.
+brenfreeze played (me3_113) Poké Pad.
+- brenfreeze drew (me6_85) Tornadus.
+- brenfreeze shuffled their deck.
+brenfreeze played (me6_85) Tornadus to the Bench.
+brenfreeze attached (mee_6) Basic Fighting Energy to (me6_54) Landorus in the Active Spot.
+brenfreeze attached (rsv10-5_80) Brave Bangle to (me6_54) Landorus in the Active Spot.
+brenfreeze's (me6_54) Landorus used Gaia Crush on Venom_89’s (me5-5_121) Lugia for 80 damage. Venom_89's (me5-5_121) Lugia took -30 less damage because of Fighting Resistance.
+- Damage breakdown:
+   • Base damage: 110 damage
+   • Resistance to Fighting: -30 damage
+   • Total damage: 80 damage
+
+- Venom_89 discarded (me2-5_203_ph) Team Rocket's Factory.
+
+Venom_89's Turn
+Venom_89 drew a card.
+Venom_89 played (me2-5_203_ph) Team Rocket's Factory to the Stadium spot.
+Venom_89 played (zsv10-5_84_sph) Pokégear 3.0.
+- Venom_89 shuffled their deck.
+Venom_89 played (sv10_176) Team Rocket's Petrel.
+- Venom_89 drew (me6_90) Adventure Lantern.
+- Venom_89 shuffled their deck.
+Venom_89 retreated (me5-5_121) Lugia to the Bench.
+Venom_89's (me6_84) Mega Rayquaza ex is now in the Active Spot.
+Venom_89 played (me1_115) Energy Switch.
+- Venom_89 attached (mee_2) Basic Fire Energy to (me6_84) Mega Rayquaza ex in the Active Spot.
+Venom_89 attached (mee_4) Basic Lightning Energy to (me6_84) Mega Rayquaza ex in the Active Spot.
+Venom_89 played (me6_90) Adventure Lantern.
+- Venom_89 drew 2 cards.
+   • (mee_2) Basic Fire Energy, (mee_4) Basic Lightning Energy
+- Venom_89 shuffled their deck.
+Venom_89's (me5-5_55) Zapdos used Flash-Pop Flapping.
+- Venom_89 attached (mee_4) Basic Lightning Energy to (me5-5_55) Zapdos on the Bench.
+Venom_89's (me5-5_11) Moltres used Fiery Flapping.
+- Venom_89 attached (mee_2) Basic Fire Energy to (me5-5_11) Moltres on the Bench.
+Venom_89 played Team Rocket's Factory.
+- Venom_89 drew 2 cards.
+Venom_89's (me6_84) Mega Rayquaza ex used Storm Emerald on brenfreeze’s (me6_54) Landorus for 350 damage.
+- Damage breakdown:
+   • 7 attached Energy: 350 damage
+
+brenfreeze's (me6_54) Landorus was Knocked Out!
+- 2 cards were discarded from brenfreeze's (me6_54) Landorus.
+   • (mee_6) Basic Fighting Energy, (rsv10-5_80) Brave Bangle
+Venom_89 took a Prize card.
+A card was added to Venom_89's hand.
+brenfreeze's (me6_35) Thundurus is now in the Active Spot.
+
+brenfreeze's Turn
+brenfreeze drew (me6_85) Tornadus.
+brenfreeze attached (mee_5) Basic Psychic Energy to (me6_48) Enamorus on the Bench.
+brenfreeze's (me6_35) Thundurus used Thunderous Edge on Venom_89’s (me6_84) Mega Rayquaza ex for 240 damage. Venom_89's (me6_84) Mega Rayquaza ex took 120 more damage because of Lightning Weakness.
+- Damage breakdown:
+   • Base damage: 90 damage
+   • (Pokémon Tool) (rsv10-5_80) Brave Bangle: 30 damage
+   • Weakness to Lightning: 120 damage
+   • Total damage: 240 damage
+
+
+Venom_89's Turn
+Venom_89 drew a card.
+Venom_89's (me5-5_55) Zapdos used Flash-Pop Flapping.
+- Venom_89 attached (mee_4) Basic Lightning Energy to (me5-5_55) Zapdos on the Bench.
+Venom_89 attached (mee_3) Basic Water Energy to (me5-5_55) Zapdos on the Bench.
+Venom_89 retreated (me6_84) Mega Rayquaza ex to the Bench.
+Venom_89's (me5-5_55) Zapdos is now in the Active Spot.
+Venom_89 played (me2-5_183_ph) Boss's Orders.
+- brenfreeze's (me6_48) Enamorus was switched with brenfreeze's (me6_35) Thundurus to become the Active Pokémon.
+brenfreeze's (me6_48) Enamorus is now in the Active Spot.
+Venom_89's (me5-5_55) Zapdos used Thundering Lightning on brenfreeze’s (me6_48) Enamorus for 210 damage.
+- Venom_89's (me5-5_55) Zapdos took 60 damage.
+brenfreeze's (me6_48) Enamorus was Knocked Out!
+(mee_5) Basic Psychic Energy was discarded from brenfreeze's (me6_48) Enamorus.
+Venom_89 took a Prize card.
+A card was added to Venom_89's hand.
+brenfreeze's (me6_85) Tornadus is now in the Active Spot.
+
+brenfreeze's Turn
+brenfreeze drew (me6_48) Enamorus.
+brenfreeze played (me6_48) Enamorus to the Bench.
+brenfreeze played (me6_85) Tornadus to the Bench.
+brenfreeze's (me6_85) Tornadus used Corkscrew Dive on Venom_89’s (me5-5_55) Zapdos for 70 damage.
+- brenfreeze drew 5 cards.
+   • (me3_113) Poké Pad, (sv7_133) Crispin, (me3_113) Poké Pad, (sv8_185) Precious Trolley, (me1_119) Lillie's Determination
+Venom_89's (me5-5_55) Zapdos was Knocked Out!
+- 4 cards were discarded from Venom_89's (me5-5_55) Zapdos.
+   • (mee_4) Basic Lightning Energy, (mee_4) Basic Lightning Energy, (mee_4) Basic Lightning Energy, (mee_3) Basic Water Energy
+brenfreeze took a Prize card.
+(me6_85) Tornadus was added to brenfreeze's hand.
+Venom_89's (me6_84) Mega Rayquaza ex is now in the Active Spot.
+
+Venom_89's Turn
+Venom_89 drew a card.
+Venom_89 played (me2-5_183_ph) Boss's Orders.
+- brenfreeze's (me6_54) Landorus was switched with brenfreeze's (me6_85) Tornadus to become the Active Pokémon.
+brenfreeze's (me6_54) Landorus is now in the Active Spot.
+Venom_89's (me6_84) Mega Rayquaza ex used Storm Emerald on brenfreeze’s (me6_54) Landorus for 250 damage.
+- Damage breakdown:
+   • 5 attached Energy: 250 damage
+
+brenfreeze's (me6_54) Landorus was Knocked Out!
+Venom_89 took a Prize card.
+A card was added to Venom_89's hand.
+brenfreeze's (me6_35) Thundurus is now in the Active Spot.
+
+brenfreeze's Turn
+brenfreeze drew (zsv10-5_84) Pokégear 3.0.
+brenfreeze played (sv7_133) Crispin.
+- brenfreeze drew (mee_4) Basic Lightning Energy.
+- brenfreeze attached (mee_5) Basic Psychic Energy to (me6_48) Enamorus on the Bench.
+- brenfreeze shuffled their deck.
+brenfreeze attached (me2-5_216) Prism Energy to (me6_48) Enamorus on the Bench.
+brenfreeze played (me3_113) Poké Pad.
+- brenfreeze drew (me6_48) Enamorus.
+- brenfreeze shuffled their deck.
+brenfreeze played (me3_113) Poké Pad.
+- brenfreeze drew (me6_54) Landorus.
+- brenfreeze shuffled their deck.
+brenfreeze played (me6_54) Landorus to the Bench.
+brenfreeze's (me6_35) Thundurus used Thunderous Edge on Venom_89’s (me6_84) Mega Rayquaza ex for 240 damage. Venom_89's (me6_84) Mega Rayquaza ex took 120 more damage because of Lightning Weakness.
+- Damage breakdown:
+   • Base damage: 90 damage
+   • (Pokémon Tool) (rsv10-5_80) Brave Bangle: 30 damage
+   • Weakness to Lightning: 120 damage
+   • Total damage: 240 damage
+
+Venom_89's (me6_84) Mega Rayquaza ex was Knocked Out!
+- 3 cards were discarded from Venom_89's (me6_84) Mega Rayquaza ex.
+   • (mee_2) Basic Fire Energy, (mee_2) Basic Fire Energy, (mee_4) Basic Lightning Energy
+brenfreeze took 3 Prize cards.
+(me1_115) Energy Switch was added to brenfreeze's hand.
+(zsv10-5_86) Prism Energy was added to brenfreeze's hand.
+(me1_119) Lillie's Determination was added to brenfreeze's hand.
+Venom_89's (me5-5_11) Moltres is now in the Active Spot.
+
+Venom_89's Turn
+Venom_89 drew a card.
+Venom_89 played (me5-5_55) Zapdos to the Bench.
+Venom_89 played (rsv10-5_82_ph) Energy Retrieval.
+- Venom_89 moved Venom_89's 2 cards to their hand.
+   • (mee_2) Basic Fire Energy, (mee_4) Basic Lightning Energy
+Venom_89 played (sv1_196_ph) Ultra Ball.
+- Venom_89 discarded 2 cards.
+   • (me5-5_11) Moltres, (me2-5_203_ph) Team Rocket's Factory
+- Venom_89 drew (me6_84) Mega Rayquaza ex.
+- Venom_89 shuffled their deck.
+Venom_89 played (me6_84) Mega Rayquaza ex to the Bench.
+Venom_89's (me6_84) Mega Rayquaza ex used Ruler's Roar.
+- Venom_89 attached (mee_3) Basic Water Energy to (me6_84) Mega Rayquaza ex on the Bench.
+- brenfreeze shuffled their cards.
+Venom_89's (me5-5_11) Moltres used Fiery Flapping.
+- Venom_89 attached (mee_2) Basic Fire Energy to (me5-5_11) Moltres in the Active Spot.
+Venom_89 attached (mee_4) Basic Lightning Energy to (me6_84) Mega Rayquaza ex on the Bench.
+Venom_89 played (me2-5_183_ph) Boss's Orders.
+- brenfreeze's (me6_54) Landorus was switched with brenfreeze's (me6_35) Thundurus to become the Active Pokémon.
+brenfreeze's (me6_54) Landorus is now in the Active Spot.
+Venom_89's (me5-5_11) Moltres used Fire Spin on brenfreeze’s (me6_54) Landorus for 130 damage.
+- 2 cards were discarded from Venom_89's (me5-5_11) Moltres.
+   • (mee_2) Basic Fire Energy, (mee_2) Basic Fire Energy
+brenfreeze's (me6_54) Landorus was Knocked Out!
+Venom_89 took a Prize card.
+A card was added to Venom_89's hand.
+brenfreeze's (me6_85) Tornadus is now in the Active Spot.
+
+brenfreeze's Turn
+brenfreeze drew (me1_131) Ultra Ball.
+brenfreeze attached (mee_4) Basic Lightning Energy to (me6_35) Thundurus on the Bench.
+brenfreeze played (zsv10-5_84) Pokégear 3.0.
+- brenfreeze shuffled their deck.
+brenfreeze played (me1_119) Lillie's Determination.
+- brenfreeze shuffled 7 cards into their deck.
+   • (sv8_185) Precious Trolley, (me1_119) Lillie's Determination, (me6_85) Tornadus, (me6_48) Enamorus, (me1_115) Energy Switch, (zsv10-5_86) Prism Energy, (me1_131) Ultra Ball
+- brenfreeze drew 6 cards.
+   • (me6_48) Enamorus, (zsv10-5_84) Pokégear 3.0, (me1_114) Boss's Orders, (me6_35) Thundurus, (me3_62) Meowth ex, (sv9_146) Brock's Scouting
+brenfreeze ended their turn.
+
+Venom_89's Turn
+Venom_89 drew a card.
+Venom_89 played (me1_119) Lillie's Determination.
+- Venom_89 shuffled a card into their deck.
+- Venom_89 drew 6 cards.
+Venom_89 retreated (me5-5_11) Moltres to the Bench.
+Venom_89's (me6_84) Mega Rayquaza ex is now in the Active Spot.
+Venom_89 played (me1_115) Energy Switch.
+- Venom_89 attached (mee_2) Basic Fire Energy to (me6_84) Mega Rayquaza ex in the Active Spot.
+Venom_89's (me5-5_18) Articuno used Frosty Flapping.
+- Venom_89 attached (mee_3) Basic Water Energy to (me5-5_18) Articuno on the Bench.
+Venom_89's (me6_84) Mega Rayquaza ex used Storm Emerald on brenfreeze’s (me6_85) Tornadus for 100 damage.
+- Damage breakdown:
+   • 2 attached Energy: 100 damage
+
+
+brenfreeze's Turn
+brenfreeze drew (me2-5_216) Prism Energy.
+brenfreeze played (zsv10-5_84) Pokégear 3.0.
+- brenfreeze drew (me1_119) Lillie's Determination.
+- brenfreeze shuffled their deck.
+brenfreeze played (me1_119) Lillie's Determination.
+- brenfreeze shuffled 6 cards into their deck.
+   • (me6_48) Enamorus, (me1_114) Boss's Orders, (me6_35) Thundurus, (me3_62) Meowth ex, (sv9_146) Brock's Scouting, (me2-5_216) Prism Energy
+- brenfreeze drew 6 cards.
+   • (mee_6) Basic Fighting Energy, (mee_5) Basic Psychic Energy, (zsv10-5_86) Prism Energy, (me6_35) Thundurus, (me1_131) Ultra Ball, (me1_114) Boss's Orders
+brenfreeze played (me1_131) Ultra Ball.
+- brenfreeze discarded 2 cards.
+   • (me6_35) Thundurus, (mee_6) Basic Fighting Energy
+- brenfreeze drew (sv8_76) Latias ex.
+- brenfreeze shuffled their deck.
+brenfreeze played (sv8_76) Latias ex to the Bench.
+brenfreeze retreated (me6_85) Tornadus to the Bench.
+brenfreeze's (me6_35) Thundurus is now in the Active Spot.
+brenfreeze attached (zsv10-5_86) Prism Energy to (me6_35) Thundurus in the Active Spot.
+brenfreeze's (me6_35) Thundurus used Thunderous Edge on Venom_89’s (me6_84) Mega Rayquaza ex for 240 damage. Venom_89's (me6_84) Mega Rayquaza ex took 120 more damage because of Lightning Weakness.
+- Damage breakdown:
+   • Base damage: 90 damage
+   • (Pokémon Tool) (rsv10-5_80) Brave Bangle: 30 damage
+   • Weakness to Lightning: 120 damage
+   • Total damage: 240 damage
+
+
+Venom_89's Turn
+Venom_89 drew a card.
+Venom_89's (me6_84) Mega Rayquaza ex used Storm Emerald on brenfreeze’s (me6_35) Thundurus for 100 damage.
+- Damage breakdown:
+   • 2 attached Energy: 100 damage
+
+
+brenfreeze's Turn
+brenfreeze drew (sv7_133) Crispin.
+Opponent conceded. brenfreeze wins.

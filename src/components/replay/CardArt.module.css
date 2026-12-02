@@ -1,0 +1,27 @@
+.art {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 63 / 88;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+.fb {
+  position: absolute;
+  inset: 0;
+}
+.img {
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.loaded {
+  opacity: 1;
+}

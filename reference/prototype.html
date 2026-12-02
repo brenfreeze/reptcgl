@@ -1,0 +1,989 @@
+<title>TCG Live Replay</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: a playmat board (two mirrored halves around a center rail) beside a full-height log; a turn-segmented scrubber docks under the board. */
+:root{
+  --bg:#E8ECE5; --panel:#F3F5F0; --mat:#DCE3D5; --mat-edge:#C2CCBB; --zone:#9DAC96;
+  --card:#FBFCF9; --card-edge:#BCC6B6; --fg:#17201B; --muted:#58665D; --line:#CBD3C5;
+  --focus:#B57A06; --cur:#F0E2C0; --accent-ink:#FFFFFF;
+  --p1:#2A60AC; --p1-soft:#D3DFF1; --p2:#AE3C2A; --p2-soft:#F1D7CF;
+  --dmg:#C2302A; --on-dmg:#FFFFFF; --scrim:rgba(12,18,14,.45);
+  --e-grass:#3E8E39; --e-fire:#D1452A; --e-water:#2A77C1; --e-lightning:#E3AE14; --e-psychic:#8346B2;
+  --e-fighting:#A65927; --e-darkness:#2A363C; --e-metal:#7E8A91; --e-dragon:#99801F; --e-fairy:#CB5D9B;
+  --e-colorless:#D4D1C6; --e-ink:#FFFFFF; --e-ink-dark:#1A1C1A;
+  --f-display:"Saira Condensed","Arial Narrow","Roboto Condensed",sans-serif;
+  --f-body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0E1411; --panel:#131B16; --mat:#17211B; --mat-edge:#27352D; --zone:#3D5245;
+  --card:#212C25; --card-edge:#3A4A40; --fg:#E3EAE4; --muted:#8E9C93; --line:#29362F;
+  --focus:#E7AE45; --cur:#33290F; --accent-ink:#1A1405;
+  --p1:#7AA7E7; --p1-soft:#1C2C44; --p2:#EB8571; --p2-soft:#43241D;
+  --dmg:#E14C41; --on-dmg:#FFFFFF; --scrim:rgba(0,0,0,.6); --e-darkness:#4B5B63;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0E1411; --panel:#131B16; --mat:#17211B; --mat-edge:#27352D; --zone:#3D5245;
+  --card:#212C25; --card-edge:#3A4A40; --fg:#E3EAE4; --muted:#8E9C93; --line:#29362F;
+  --focus:#E7AE45; --cur:#33290F; --accent-ink:#1A1405;
+  --p1:#7AA7E7; --p1-soft:#1C2C44; --p2:#EB8571; --p2-soft:#43241D;
+  --dmg:#E14C41; --on-dmg:#FFFFFF; --scrim:rgba(0,0,0,.6); --e-darkness:#4B5B63;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font:14px/1.45 var(--f-body)}
+[data-c="p1"]{--pc:var(--p1);--pc-soft:var(--p1-soft)}
+[data-c="p2"]{--pc:var(--p2);--pc-soft:var(--p2-soft)}
+button,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+.app{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto minmax(0,1fr) auto;
+  grid-template-areas:"top top" "board log" "tr log"}
+
+/* Header */
+.top{grid-area:top;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding-block:10px;border-bottom:1px solid var(--line)}
+.brand{font:700 21px/1 var(--f-display);text-transform:uppercase;letter-spacing:.03em}
+.brand small{display:block;font:500 11px/1.3 var(--f-body);letter-spacing:.06em;color:var(--muted);text-transform:uppercase;margin-top:3px}
+.match{font:600 16px var(--f-display);letter-spacing:.02em;min-width:0}
+.vs{color:var(--muted);font-weight:500;margin-inline:4px}
+.pn{color:var(--pc);font-weight:600}
+.sample-tag{font:600 10.5px var(--f-body);text-transform:uppercase;letter-spacing:.08em;padding:3px 8px;border-radius:99px;background:var(--cur);color:var(--fg)}
+.top .spacer{flex:1}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:7px 12px;font-weight:500;font-size:13px;cursor:pointer}
+.btn:hover{border-color:var(--zone)}
+.btn--primary{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+
+/* Board */
+.board-wrap{grid-area:board;overflow:auto;padding-block:14px;min-width:0}
+.board{--A:clamp(80px,min(calc((100dvh - 360px) / 4.3),calc((100vw - 560px) / 4)),132px);--B:calc(var(--A) * .72);
+  background:var(--mat);border:1px solid var(--mat-edge);border-radius:14px;padding:12px 14px;display:grid;gap:10px;max-width:980px;margin-inline:auto}
+.side{display:grid;gap:8px}
+.side-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;font-size:12.5px;color:var(--muted)}
+.side-head .pname{font:700 18px/1.1 var(--f-display);color:var(--pc);letter-spacing:.01em}
+.flag{align-self:center;font:600 10px var(--f-body);text-transform:uppercase;letter-spacing:.09em;padding:2px 7px;border-radius:99px;background:var(--pc);color:var(--bg)}
+.flag--soft{background:var(--pc-soft);color:var(--pc)}
+.stat b{color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums}
+.pilebtn{appearance:none;border:0;background:none;padding:0;cursor:pointer;color:inherit;font:inherit;text-decoration:underline dotted;text-underline-offset:3px}
+.pilebtn:hover{color:var(--fg)}
+.side-body{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.prizes{display:grid;grid-template-columns:repeat(2,17px);gap:4px}
+.prize{width:17px;height:23px;border-radius:3px;border:1px solid var(--pc);background:repeating-linear-gradient(135deg,var(--pc) 0 2px,var(--pc-soft) 2px 6px)}
+.prize.taken{background:transparent;border:1px dashed var(--zone)}
+.field{display:grid;gap:8px;justify-items:center;min-width:0}
+.active-row{display:flex;justify-content:center;padding-top:10px}
+.bench{display:grid;grid-template-columns:repeat(var(--slots),var(--B));gap:8px;max-width:100%;overflow-x:auto;padding-top:10px;justify-content:safe center}
+
+.card,.slot-empty,.ko-ghost{width:var(--B);aspect-ratio:4/5;border-radius:7px;box-sizing:border-box}
+.card--active,.slot-empty--active,.ko-ghost--active{width:var(--A)}
+.card{position:relative;container-type:inline-size;background:var(--card);border:1px solid var(--card-edge);display:flex;flex-direction:column;gap:3px;padding:6px;transition:outline-color .2s}
+.card[data-under="1"]{box-shadow:0 -5px 0 -1px var(--card),0 -5px 0 0 var(--card-edge)}
+.card[data-under="2"]{box-shadow:0 -5px 0 -1px var(--card),0 -5px 0 0 var(--card-edge),0 -10px 0 -2px var(--card),0 -10px 0 -1px var(--card-edge)}
+.card-name{font:600 clamp(10px,13cqw,17px)/1.05 var(--f-display);overflow-wrap:anywhere;text-wrap:balance}
+.sfx{font-style:italic;font-weight:700;color:var(--pc)}
+.card-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:0}
+.dmg{font:700 clamp(12px,19cqw,25px)/1 var(--f-display);background:var(--dmg);color:var(--on-dmg);border-radius:99px;padding:.16em .42em .1em;font-variant-numeric:tabular-nums}
+.conds{display:flex;flex-wrap:wrap;gap:2px;justify-content:center}
+.cond{font:600 clamp(7px,8.5cqw,10px)/1.2 var(--f-body);text-transform:uppercase;letter-spacing:.05em;padding:1px 4px;border-radius:3px;background:var(--focus);color:var(--accent-ink)}
+.tool{font:500 clamp(7px,9cqw,11px)/1.2 var(--f-body);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:1px dashed var(--card-edge);padding-top:2px}
+.pips{display:flex;flex-wrap:wrap;gap:2px}
+.pip{width:clamp(10px,14cqw,17px);aspect-ratio:1;border-radius:50%;display:inline-grid;place-items:center;background:var(--c);color:var(--e-ink);font:700 clamp(6px,8cqw,10px)/1 var(--f-body)}
+.pip--light{color:var(--e-ink-dark)}
+.pip--sp{background:var(--card);color:var(--fg);box-shadow:inset 0 0 0 1.5px var(--fg)}
+.t-act{outline:2px solid var(--focus);outline-offset:2px}
+.t-hit{outline:2px solid var(--dmg);outline-offset:2px;animation:hit .45s ease-out}
+.hitpop{position:absolute;top:-9px;right:4px;z-index:2;background:var(--dmg);color:var(--on-dmg);font:700 12px/1 var(--f-display);padding:3px 6px;border-radius:4px;letter-spacing:.02em}
+@keyframes hit{0%,100%{transform:none}25%{transform:translateX(-3px)}55%{transform:translateX(3px)}80%{transform:translateX(-1px)}}
+.slot-empty{border:1.5px dashed var(--zone);display:grid;place-items:center;color:var(--zone);font:600 11px var(--f-display);text-transform:uppercase;letter-spacing:.12em}
+.ko-ghost{container-type:inline-size;border:1.5px dashed var(--dmg);display:grid;place-content:center;text-align:center;gap:3px;padding:6px;color:var(--dmg)}
+.ko-ghost s{font:500 clamp(9px,11cqw,14px)/1.1 var(--f-display);color:var(--muted)}
+.ko-ghost b{font:700 clamp(11px,15cqw,20px)/1 var(--f-display);text-transform:uppercase;letter-spacing:.04em}
+
+.rail{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:10px 4px;border-block:1px dashed var(--zone)}
+.rail-turn{display:grid;line-height:1.15;min-width:84px}
+.rail-turn b{font:700 26px/1 var(--f-display);text-transform:uppercase;letter-spacing:.02em}
+.rail-turn span{font-size:12.5px}
+.muted{color:var(--muted)}
+.caption{margin:0;font:500 15px/1.35 var(--f-body);text-wrap:pretty}
+.caption-details{margin:4px 0 0;color:var(--muted);font-size:12.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rail-side{display:grid;gap:6px;justify-items:end}
+.stadium{display:grid;font:600 12.5px/1.2 var(--f-body);padding:4px 9px;border:1px solid var(--pc);color:var(--pc);border-radius:4px;background:var(--pc-soft);text-align:right}
+.stadium small{font:600 9.5px var(--f-body);text-transform:uppercase;letter-spacing:.1em;opacity:.8}
+.winner{font:700 17px/1 var(--f-display);text-transform:uppercase;letter-spacing:.04em;background:var(--pc);color:var(--bg);padding:6px 10px;border-radius:4px}
+
+/* Log */
+.log-col{grid-area:log;border-left:1px solid var(--line);background:var(--panel);display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+.log-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:11px max(16px,env(safe-area-inset-right,0px)) 10px 16px;border-bottom:1px solid var(--line);font:600 11.5px var(--f-body);text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.log{position:relative;overflow-y:auto;overscroll-behavior:contain;padding-bottom:12px}
+.row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;width:100%;text-align:left;border:0;background:none;padding:5px max(16px,env(safe-area-inset-right,0px)) 5px 16px;font-size:13px;line-height:1.38;cursor:pointer;align-items:start}
+.row:hover{background:color-mix(in srgb,var(--fg) 5%,transparent)}
+.row .ln{font:11px/1.7 var(--f-mono);color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.row.d1 .tx{padding-left:12px}
+.row.d2 .tx{padding-left:24px}
+.row .dt{display:block;color:var(--muted);font-size:12px}
+.row.fut{opacity:.5}
+.row.is-cur{background:var(--cur);opacity:1;box-shadow:inset 3px 0 0 var(--focus)}
+.row--turn{position:sticky;top:0;z-index:1;display:flex;align-items:baseline;gap:8px;background:var(--panel);border-bottom:1px solid var(--line);padding-top:12px;padding-bottom:5px;font:700 13.5px var(--f-display);text-transform:uppercase;letter-spacing:.05em}
+.row--turn.is-cur{background:var(--cur)}
+.tag{font:600 9.5px/1.5 var(--f-mono);padding:0 5px;border-radius:3px;border:1px solid currentColor;color:var(--muted);margin-top:2px;letter-spacing:.04em}
+.tag--attack{color:var(--fg)}
+.tag--ko{color:var(--dmg)}
+.tag--prize{color:var(--focus)}
+.tag--win{background:var(--focus);border-color:var(--focus);color:var(--accent-ink)}
+
+/* Transport */
+.transport{grid-area:tr;border-top:1px solid var(--line);background:var(--panel);padding-block:10px;display:grid;gap:8px}
+.strip{position:relative;height:30px;border-radius:6px;background:var(--mat);border:1px solid var(--mat-edge);cursor:pointer;touch-action:none;overflow:hidden}
+.seg{position:absolute;top:0;bottom:0;background:var(--pc-soft,var(--mat));border-right:1px solid var(--bg)}
+.seg span{position:absolute;left:4px;top:50%;transform:translateY(-50%);font:600 10px var(--f-mono);color:var(--pc,var(--muted));pointer-events:none}
+.tick{position:absolute;top:4px;bottom:4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--dmg);pointer-events:none}
+.head{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--fg);pointer-events:none}
+.head::before{content:"";position:absolute;top:-1px;left:-4px;border:5px solid transparent;border-top-color:var(--fg)}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ibtn{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--line);background:var(--bg);border-radius:6px;cursor:pointer;padding:0}
+.ibtn:hover{border-color:var(--zone)}
+.ibtn--play{width:46px;background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.pos{font:12px var(--f-mono);color:var(--muted);font-variant-numeric:tabular-nums;margin-left:6px}
+.controls .spacer{flex:1}
+.legend{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:2px;height:12px;background:var(--dmg);border-radius:1px}
+.speed{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:6px 8px;font-size:13px}
+.keys{font-size:11.5px;color:var(--muted)}
+kbd{font:500 10.5px var(--f-mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;padding:0 4px;background:var(--bg)}
+
+/* Sheets */
+.scrim{position:fixed;inset:0;z-index:30;background:var(--scrim);display:grid;place-items:center;
+  padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.sheet{background:var(--bg);border:1px solid var(--line);border-radius:12px;width:min(720px,100%);max-height:min(86dvh,820px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+.sheet--small{width:min(400px,100%)}
+.sheet-head{padding:16px 18px 8px;display:grid;gap:4px}
+.sheet-head h2{margin:0;font:700 22px/1.1 var(--f-display);text-transform:uppercase;letter-spacing:.02em;text-wrap:balance}
+.sheet-head p{margin:0;color:var(--muted);font-size:13px;max-width:62ch}
+.sheet-body{padding:6px 18px;overflow:auto;min-height:0}
+.sheet-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 18px 16px;border-top:1px solid var(--line)}
+.sheet-foot .spacer{flex:1}
+textarea{width:100%;min-height:280px;box-sizing:border-box;resize:vertical;font:12.5px/1.45 var(--f-mono);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px}
+.err{color:var(--dmg);font-size:13px;margin:0}
+.pile-list{list-style:none;margin:0;padding:0;display:grid}
+.pile-list li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.pile-list li b{font:600 12px var(--f-mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.empty-note{color:var(--muted);font-size:13px;padding:8px 0}
+
+@media (max-width:860px){
+  html,body{height:auto}
+  .app{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"top" "board" "tr" "log"}
+  .board-wrap{overflow:visible}
+  .board{--A:clamp(70px,calc((100vw - 64px) / 3.75),120px);padding:10px}
+  .side-body{grid-template-columns:minmax(0,1fr)}
+  .prizes{display:none}
+  .bench{gap:6px}
+  .rail{grid-template-columns:auto minmax(0,1fr);gap:6px 12px}
+  .rail-side{grid-column:1 / -1;justify-items:start;grid-auto-flow:column;justify-content:start}
+  .transport{position:sticky;bottom:0;z-index:5;padding-bottom:max(10px,env(safe-area-inset-bottom,0px))}
+  .log-col{border-left:0;border-top:1px solid var(--line)}
+  .log{max-height:60vh}
+  .keys{display:none}
+}
+@media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+</style>
+
+<div class="app">
+  <header class="top gut">
+    <div class="brand">TCG Live Replay<small>Battle log viewer</small></div>
+    <div class="match" id="match"></div>
+    <span class="sample-tag" id="sampleTag" hidden>Sample battle</span>
+    <span class="spacer"></span>
+    <button class="btn" id="bFlip" type="button">Flip board</button>
+    <button class="btn btn--primary" id="bOpen" type="button">Paste a log</button>
+  </header>
+
+  <div class="board-wrap gut"><div class="board" id="board"></div></div>
+
+  <aside class="log-col">
+    <div class="log-head"><span>Battle log</span><span id="logCount"></span></div>
+    <div class="log" id="log"></div>
+  </aside>
+
+  <div class="transport gut">
+    <div class="strip" id="strip" role="slider" tabindex="0" aria-label="Replay position"></div>
+    <div class="controls">
+      <button class="ibtn" id="bPrevTurn" type="button" aria-label="Previous turn" title="Previous turn (Shift+←)"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M6 5h2.2v14H6zM19 5v14L9.5 12z"/></svg></button>
+      <button class="ibtn" id="bPrev" type="button" aria-label="Previous step" title="Previous step (←)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button class="ibtn ibtn--play" id="bPlay" type="button" aria-label="Play" title="Play / pause (Space)"></button>
+      <button class="ibtn" id="bNext" type="button" aria-label="Next step" title="Next step (→)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button class="ibtn" id="bNextTurn" type="button" aria-label="Next turn" title="Next turn (Shift+→)"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M15.8 5H18v14h-2.2zM5 5v14l9.5-7z"/></svg></button>
+      <label class="sr" for="speed" hidden>Speed</label>
+      <select class="speed" id="speed" aria-label="Playback speed">
+        <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option>
+      </select>
+      <span class="pos" id="pos"></span>
+      <span class="spacer"></span>
+      <span class="legend"><i></i>Knockout</span>
+      <span class="keys"><kbd>←</kbd><kbd>→</kbd> step · <kbd>Shift</kbd> turn · <kbd>Space</kbd> play</span>
+    </div>
+  </div>
+</div>
+
+<div class="scrim" id="pasteSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pasteTitle">
+    <div class="sheet-head">
+      <h2 id="pasteTitle">Paste a battle log</h2>
+      <p>After a match in TCG Live, open the Battle Log, copy it, and paste the whole thing here, starting from Setup. You can also paste anywhere on this page.</p>
+    </div>
+    <div class="sheet-body"><textarea id="logInput" spellcheck="false" placeholder="Setup&#10;PlayerOne chose heads for the opening coin flip.&#10;…"></textarea></div>
+    <div class="sheet-foot">
+      <p class="err" id="pasteErr" hidden></p>
+      <span class="spacer"></span>
+      <button class="btn" id="bSample" type="button">Load sample</button>
+      <button class="btn" id="bCancel" type="button">Cancel</button>
+      <button class="btn btn--primary" id="bLoad" type="button">Replay log</button>
+    </div>
+  </div>
+</div>
+
+<div class="scrim" id="pileSheet" hidden>
+  <div class="sheet sheet--small" role="dialog" aria-modal="true" aria-labelledby="pileTitle">
+    <div class="sheet-head"><h2 id="pileTitle"></h2><p id="pileSub"></p></div>
+    <div class="sheet-body" id="pileBody"></div>
+    <div class="sheet-foot"><span class="spacer"></span><button class="btn" id="bPileClose" type="button">Close</button></div>
+  </div>
+</div>
+
+<script type="text/plain" id="sample">Setup
+TidePool88 chose heads for the opening coin flip.
+Rowan_K won the coin toss.
+Rowan_K decided to go second.
+TidePool88 drew 7 cards for the opening hand.
+- 7 drawn cards.
+Rowan_K drew 7 cards for the opening hand.
+- 7 drawn cards.
+   • Charmander, Charmander, Pidgey, Arven, Basic Fire Energy, Basic Fire Energy, Ultra Ball
+TidePool88 played Miraidon ex to the Active Spot.
+Rowan_K played Charmander to the Active Spot.
+Rowan_K played Pidgey to the Bench.
+
+Turn # 1 - TidePool88's Turn
+TidePool88 drew a card.
+TidePool88 played Nest Ball.
+- TidePool88 drew Raikou V and played it to the Bench.
+- TidePool88 shuffled their deck.
+TidePool88's Miraidon ex used Tandem Unit.
+- TidePool88 played Iron Hands ex to the Bench.
+- TidePool88 played Mew ex to the Bench.
+- TidePool88 shuffled their deck.
+TidePool88 played Electric Generator.
+- TidePool88 attached Basic Lightning Energy to Raikou V on the Bench.
+- TidePool88 attached Basic Lightning Energy to Iron Hands ex on the Bench.
+- TidePool88 shuffled their deck.
+TidePool88 attached Basic Lightning Energy to Miraidon ex in the Active Spot.
+TidePool88 ended their turn.
+
+Turn # 1 - Rowan_K's Turn
+Rowan_K drew Basic Fire Energy.
+Rowan_K played Arven.
+- Rowan_K drew 2 cards.
+   • Rare Candy, Defiance Band
+- Rowan_K shuffled their deck.
+Rowan_K played Charmander to the Bench.
+Rowan_K attached Basic Fire Energy to Charmander in the Active Spot.
+Rowan_K ended their turn.
+
+Turn # 2 - TidePool88's Turn
+TidePool88 drew a card.
+TidePool88 played Electric Generator.
+- TidePool88 attached Basic Lightning Energy to Iron Hands ex on the Bench.
+- TidePool88 attached Basic Lightning Energy to Iron Hands ex on the Bench.
+- TidePool88 shuffled their deck.
+TidePool88 played Boss's Orders.
+- Rowan_K's Pidgey is now in the Active Spot.
+TidePool88 retreated Miraidon ex to the Bench.
+- Basic Lightning Energy was discarded from TidePool88's Miraidon ex.
+- TidePool88's Iron Hands ex is now in the Active Spot.
+TidePool88 attached Basic Lightning Energy to Iron Hands ex in the Active Spot.
+TidePool88's Iron Hands ex used Amp You Very Much on Rowan_K's Pidgey for 120 damage.
+- Damage breakdown:
+   • Base damage: 120 damage
+Rowan_K's Pidgey was Knocked Out!
+TidePool88 took 2 Prize cards.
+- 2 cards were added to TidePool88's hand.
+Rowan_K's Charmander is now in the Active Spot.
+TidePool88 ended their turn.
+
+Turn # 2 - Rowan_K's Turn
+Rowan_K drew Charizard ex.
+Rowan_K played Rare Candy.
+- Rowan_K evolved Charmander to Charizard ex in the Active Spot.
+Rowan_K's Charizard ex used Infernal Reign.
+- Rowan_K attached Basic Fire Energy to Charizard ex in the Active Spot.
+- Rowan_K attached Basic Fire Energy to Charmander on the Bench.
+- Rowan_K shuffled their deck.
+Rowan_K attached Defiance Band to Charizard ex in the Active Spot.
+Rowan_K attached Basic Fire Energy to Charmander on the Bench.
+Rowan_K's Charizard ex used Burning Darkness on TidePool88's Iron Hands ex for 270 damage.
+- Damage breakdown:
+   • Base damage: 240 damage
+   • Defiance Band: +30 damage
+TidePool88's Iron Hands ex was Knocked Out!
+Rowan_K took 2 Prize cards.
+- 2 cards were added to Rowan_K's hand.
+TidePool88's Mew ex is now in the Active Spot.
+Rowan_K ended their turn.
+
+Turn # 3 - TidePool88's Turn
+TidePool88 drew a card.
+TidePool88 played Iono.
+- TidePool88 shuffled their hand.
+- TidePool88 put 4 cards on the bottom of their deck.
+- Rowan_K shuffled their hand.
+- Rowan_K put 4 cards on the bottom of their deck.
+   • Charmander, Basic Fire Energy, Nest Ball, Counter Catcher
+- TidePool88 drew 4 cards.
+- Rowan_K drew 4 cards.
+   • Pidgey, Ultra Ball, Rare Candy, Basic Fire Energy
+TidePool88 played Levincia to the Stadium spot.
+TidePool88 played Switch Cart.
+- TidePool88's Raikou V is now in the Active Spot.
+TidePool88 attached Basic Lightning Energy to Raikou V in the Active Spot.
+TidePool88's Raikou V used Lightning Rondo on Rowan_K's Charizard ex for 80 damage.
+- Damage breakdown:
+   • Base damage: 80 damage
+TidePool88 ended their turn.
+
+Turn # 3 - Rowan_K's Turn
+Rowan_K drew Super Rod.
+Rowan_K played Pidgey to the Bench.
+Rowan_K played Ultra Ball.
+- Rowan_K discarded 2 cards.
+   • Super Rod, Basic Fire Energy
+- Rowan_K drew Pidgeot ex.
+- Rowan_K shuffled their deck.
+Rowan_K played Rare Candy.
+- Rowan_K evolved Pidgey to Pidgeot ex on the Bench.
+Rowan_K's Pidgeot ex used Quick Search.
+- Rowan_K drew Boss's Orders.
+- Rowan_K shuffled their deck.
+Rowan_K played Boss's Orders.
+- TidePool88's Miraidon ex is now in the Active Spot.
+Rowan_K's Charizard ex used Burning Darkness on TidePool88's Miraidon ex for 240 damage.
+- Damage breakdown:
+   • Base damage: 240 damage
+TidePool88's Miraidon ex was Knocked Out!
+Rowan_K took 2 Prize cards.
+- 2 cards were added to Rowan_K's hand.
+TidePool88's Raikou V is now in the Active Spot.
+Rowan_K ended their turn.
+
+Turn # 4 - TidePool88's Turn
+TidePool88 drew a card.
+TidePool88 played Professor's Research.
+- TidePool88 discarded 2 cards.
+   • Electric Generator, Basic Lightning Energy
+- TidePool88 drew 7 cards.
+TidePool88 attached Basic Lightning Energy to Raikou V in the Active Spot.
+TidePool88 played Nest Ball.
+- TidePool88 drew Iron Hands ex and played it to the Bench.
+- TidePool88 shuffled their deck.
+TidePool88's Raikou V used Lightning Rondo on Rowan_K's Charizard ex for 100 damage.
+- Damage breakdown:
+   • Base damage: 100 damage
+TidePool88 ended their turn.
+
+Turn # 4 - Rowan_K's Turn
+Rowan_K drew Basic Fire Energy.
+Rowan_K's Pidgeot ex used Quick Search.
+- Rowan_K drew Boss's Orders.
+- Rowan_K shuffled their deck.
+Rowan_K played Boss's Orders.
+- TidePool88's Mew ex is now in the Active Spot.
+Rowan_K attached Basic Fire Energy to Charizard ex in the Active Spot.
+Rowan_K's Charizard ex used Burning Darkness on TidePool88's Mew ex for 240 damage.
+- Damage breakdown:
+   • Base damage: 240 damage
+TidePool88's Mew ex was Knocked Out!
+Rowan_K took 2 Prize cards.
+- 2 cards were added to Rowan_K's hand.
+All Prize cards taken. Rowan_K wins.</script>
+
+<script>
+(() => {
+"use strict";
+const $ = s => document.querySelector(s);
+const escH = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const escR = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const clone = o => (typeof structuredClone === "function" ? structuredClone(o) : JSON.parse(JSON.stringify(o)));
+const KEY = "tcgl-replay:last-log";
+const COND = "Poisoned|Burned|Asleep|Paralyzed|Confused";
+const BULLET = /^[•\-*◦·–▪]+\s*/;
+const UNKNOWN = "(unrevealed)";
+
+/* ---------- Parser: log text -> list of steps, each with a full board snapshot ---------- */
+function parseLog(text) {
+  const items = [];
+  for (const raw of String(text).replace(/\r\n?/g, "\n").split("\n")) {
+    const trimmed = raw.trim();
+    if (!trimmed) continue;
+    const lead = raw.match(/^[ \t ]*/)[0].replace(/\t/g, "   ").length;
+    const bullet = BULLET.test(trimmed);
+    const t = trimmed.replace(BULLET, "").trim();
+    if (!t) continue;
+    items.push({ t, depth: Math.min(3, (lead ? Math.max(1, Math.round(lead / 3)) : 0) + (bullet ? 1 : 0)) });
+  }
+
+  const names = [];
+  const add = n => { n = n.trim(); if (n && !names.includes(n)) names.push(n); };
+  let first = null, second = null;
+  for (const { t } of items) {
+    let m;
+    if ((m = t.match(/^(.+?) drew \d+ cards for the opening hand/))) add(m[1]);
+    else if ((m = t.match(/^(.+?) won the coin toss/))) add(m[1]);
+    else if ((m = t.match(/^(.+?) decided to go (first|second)/))) { add(m[1]); if (m[2] === "first") first = m[1]; else second = m[1]; }
+    else if ((m = t.match(/^Turn # \d+ - (.+)'s Turn/))) add(m[1]);
+    else if ((m = t.match(/^(.+?) chose (?:heads|tails)/))) add(m[1]);
+  }
+  if (names.length < 2) return { error: "Couldn't find two players in that text. Paste the whole log, starting from the Setup section." };
+  let players = names.slice(0, 2);
+  const other = p => players.find(x => x !== p);
+  if (first && players.includes(first)) players = [first, other(first)];
+  else if (second && players.includes(second)) players = [other(second), second];
+  else {
+    const ft = items.find(i => /^Turn # /.test(i.t));
+    const m = ft && ft.t.match(/^Turn # \d+ - (.+)'s Turn/);
+    if (m && players.includes(m[1])) players = [m[1], other(m[1])];
+  }
+
+  const P_ = `(${players.map(escR).join("|")})`;
+  const re = (s, f = "") => new RegExp(s.split("PP").join(P_), f);
+  const R = {
+    turn: /^Turn # (\d+) - (.+)'s Turn/,
+    setup: /^Setup$/i,
+    coin: /coin (?:flip|toss)|decided to go/i,
+    opening: re(`^PP drew (\\d+) cards for the opening hand`),
+    mull: re(`^PP drew (\\d+|a|one) more cards? because`, "i"),
+    drewPlayed: re(`^PP drew (.+?) and played (?:it|them) to the (Bench|Active Spot)`),
+    drewN: re(`^PP drew (\\d+) cards?\\b`),
+    drewA: re(`^PP drew a card`),
+    drewNamed: re(`^PP drew (.+?)\\.?$`),
+    stadium: re(`^PP played (.+?) to the Stadium`),
+    playTo: re(`^PP played (.+?) to the (Bench|Active Spot)`),
+    played: re(`^PP played (.+?)\\.?$`),
+    attach: re(`^PP attached (.+?) to (?:PP's )?(.+?) (in the Active Spot|on the Bench)`),
+    evolve: re(`^PP evolved (.+?) to (.+?) (in the Active Spot|on the Bench)`),
+    retreat: re(`^PP retreated (.+?) to the Bench`),
+    attack: re(`^PP's (.+?) used (.+?) on PP's (.+?) for (\\d+) damage`),
+    used: re(`^PP's (.+?) used (.+?)\\.?$`),
+    ko: re(`PP's (.+?) was Knocked Out`),
+    prize: re(`^PP took (a|\\d+) Prize cards?`, "i"),
+    added: re(`^(?:(an?|one) cards?|(\\d+) cards|(.+?)) (?:was|were) added to PP's hand`, "i"),
+    discFromA: re(`^PP discarded (.+?) from PP's (.+?)\\.?$`),
+    discFrom: re(`^(.+?) (?:was|were) discarded from PP's (.+?)\\.?$`),
+    stadiumGone: /discarded from the Stadium/i,
+    discN: re(`^PP discarded (\\d+) cards?`),
+    discNamed: re(`^PP discarded (.+?)\\.?$`),
+    bottom: re(`^PP put (\\d+) cards? on the bottom of their deck`),
+    shufIn: re(`^PP shuffled (\\d+) cards? into their deck`),
+    movedDeck: re(`^PP moved PP's (\\d+) cards? to their deck`),
+    nowActive: re(`PP's (.+?) (?:is now in|was moved to|moved to|became) the Active (?:Spot|Pokémon)`),
+    switchTo: re(`^PP (?:switched|moved) (?:PP's )?(.+?) (?:in)?to the Active Spot`),
+    counters: /\b(\d+|an?|one) damage counters? (?:was|were|is|are) (?:placed|put) on (.+)/i,
+    cond: re(`PP's (.+?) is now (${COND})`),
+    uncond: re(`PP's (.+?) (?:is no longer|recovered from(?: being)?|was cured of(?: being)?) (${COND})`),
+    lost: re(`(?:^PP )?(?:moved|put|sent) (?:PP's )?(.+?) (?:in|into|to) the Lost Zone`),
+    win: re(`PP wins\\b`),
+    concede: re(`^PP conceded`),
+    end: re(`^PP ended their turn`),
+    shuffle: re(`^PP shuffled their (?:deck|hand|cards)`),
+  };
+
+  const st = { p: {}, stadium: null, winner: null, turn: { n: 0, player: null } };
+  for (const n of players) st.p[n] = { active: null, bench: [], prizes: 6, hand: 0, discard: [], lost: [], dealt: 0 };
+  let uid = 0;
+  const mk = name => ({ id: ++uid, name, energy: [], tools: [], dmg: 0, cond: [], under: [] });
+  const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+  const num = s => (/^(a|an|one)$/i.test(s) ? 1 : parseInt(s, 10) || 0);
+  const handAdd = (o, n) => { const P = st.p[o]; if (P) P.hand = Math.max(0, P.hand + n); };
+  const R2 = r => r && { owner: r.owner, loc: r.loc, idx: r.idx };
+
+  function find(owner, name, where) {
+    const P = st.p[owner]; if (!P) return null;
+    const act = P.active && same(P.active.name, name) ? { owner, loc: "active", idx: 0, mon: P.active } : null;
+    const bi = P.bench.findIndex(m => same(m.name, name));
+    const ben = bi >= 0 ? { owner, loc: "bench", idx: bi, mon: P.bench[bi] } : null;
+    return where && /Bench/.test(where) ? ben || act : act || ben;
+  }
+  function ensure(owner, name, where) {
+    const f = find(owner, name, where); if (f) return f;
+    const P = st.p[owner], mon = mk(name);
+    if (/Active/.test(where || "") && !P.active) { P.active = mon; return { owner, loc: "active", idx: 0, mon }; }
+    P.bench.push(mon); return { owner, loc: "bench", idx: P.bench.length - 1, mon };
+  }
+  function place(owner, name, where) {
+    const P = st.p[owner], mon = mk(name);
+    if (/Active/.test(where)) { if (P.active) P.bench.push(P.active); P.active = mon; return { owner, loc: "active", idx: 0, mon }; }
+    P.bench.push(mon); return { owner, loc: "bench", idx: P.bench.length - 1, mon };
+  }
+  function promote(owner, name) {
+    const P = st.p[owner]; if (!P) return null;
+    if (P.active && same(P.active.name, name)) return { owner, loc: "active", idx: 0, mon: P.active };
+    const i = P.bench.findIndex(m => same(m.name, name));
+    const mon = i >= 0 ? P.bench[i] : mk(name);
+    const old = P.active; if (old) old.cond = [];
+    if (i >= 0) { if (old) P.bench[i] = old; else P.bench.splice(i, 1); }
+    else if (old) P.bench.push(old);
+    P.active = mon;
+    return { owner, loc: "active", idx: 0, mon };
+  }
+  function mention(text) {
+    let best = null; const low = text.toLowerCase();
+    for (const owner of players) {
+      const P = st.p[owner], all = [];
+      if (P.active) all.push({ owner, loc: "active", idx: 0, mon: P.active });
+      P.bench.forEach((m, i) => all.push({ owner, loc: "bench", idx: i, mon: m }));
+      for (const r of all) {
+        const key = `${owner}'s ${r.mon.name}`.toLowerCase();
+        if (low.includes(key) && (!best || key.length > best.key.length)) best = { ...r, key };
+      }
+    }
+    return best;
+  }
+  function removeAttachment(owner, monName, cardText) {
+    const P = st.p[owner];
+    if (/^(hand|deck)$/i.test(monName)) { if (/hand/i.test(monName)) handAdd(owner, -1); P.discard.push(cardText); return null; }
+    const r = find(owner, monName);
+    const m = cardText.match(/^(\d+) (.+)$/);
+    const n = m ? +m[1] : 1, name = m ? m[2] : cardText;
+    for (let k = 0; k < n; k++) {
+      let removed = name;
+      if (r) {
+        let i = r.mon.energy.findIndex(e => same(e, name));
+        if (i < 0 && /energy/i.test(name)) i = r.mon.energy.length - 1;
+        if (i >= 0) removed = r.mon.energy.splice(i, 1)[0];
+        else { const j = r.mon.tools.findIndex(x => same(x, name)); if (j >= 0) removed = r.mon.tools.splice(j, 1)[0]; }
+      }
+      P.discard.push(removed);
+    }
+    return r;
+  }
+
+  const events = [], turns = [], named = {};
+  players.forEach(p => (named[p] = 0));
+  let expect = null;
+
+  for (const it of items) {
+    const t = it.t, sub = it.depth > 0;
+    const actor = players.find(p => t.startsWith(p + " ") || t.startsWith(p + "'s ")) || null;
+    const prev = events[events.length - 1];
+
+    /* Non-step detail lines fold into the previous step */
+    const isBreakdown = /^damage breakdown/i.test(t) || /^(base|total) damage/i.test(t) || /:\s*[+\-−×x]?\s*\d+\s*damage/i.test(t);
+    const isDrawnCount = /^\d+ drawn cards?\.?$/i.test(t);
+    const isShuffle = R.shuffle.test(t);
+    const isList = !actor && !/\b(was|were|is|are|wins|took)\b/i.test(t) && (expect || it.depth >= 2);
+    if (prev && (isBreakdown || isDrawnCount || isShuffle || isList)) {
+      prev.details.push(t);
+      if (isList && expect) {
+        if (expect.fill) {
+          const arr = st.p[expect.owner][expect.fill];
+          t.split(/,\s*/).forEach((nm, k) => { if (k < expect.n && nm) arr[expect.start + k] = nm.trim(); });
+          prev.snap = clone(st);
+        }
+        expect = null;
+      }
+      continue;
+    }
+
+    const ev = { text: t, depth: it.depth, kind: actor ? "other" : "info", actor, focus: [], details: [] };
+    let next = null, m, r;
+
+    if ((m = t.match(R.turn))) { ev.kind = "turn"; ev.actor = m[2]; st.turn = { n: +m[1], player: m[2] }; }
+    else if (R.setup.test(t)) { ev.kind = "turn"; st.turn = { n: 0, player: null }; }
+    else if ((m = t.match(R.opening))) { ev.kind = "draw"; st.p[m[1]].hand = +m[2]; next = {}; }
+    else if ((m = t.match(R.mull))) { ev.kind = "draw"; handAdd(m[1], num(m[2])); next = {}; }
+    else if ((m = t.match(R.drewPlayed))) { ev.kind = "play"; r = place(m[1], m[2], m[3]); ev.focus.push({ ...R2(r), tone: "act" }); }
+    else if ((m = t.match(R.drewN))) { ev.kind = "draw"; handAdd(m[1], +m[2]); next = {}; }
+    else if ((m = t.match(R.drewA))) { ev.kind = "draw"; handAdd(m[1], 1); }
+    else if ((m = t.match(R.drewNamed))) { ev.kind = "draw"; handAdd(m[1], 1); if (!sub) named[m[1]]++; }
+    else if ((m = t.match(R.stadium))) {
+      ev.kind = "stadium";
+      if (st.stadium && st.p[st.stadium.owner]) st.p[st.stadium.owner].discard.push(st.stadium.name);
+      st.stadium = { name: m[2], owner: m[1] };
+      if (!sub) handAdd(m[1], -1);
+    }
+    else if ((m = t.match(R.playTo))) { ev.kind = "play"; r = place(m[1], m[2], m[3]); if (!sub) handAdd(m[1], -1); ev.focus.push({ ...R2(r), tone: "act" }); }
+    else if ((m = t.match(R.played))) { ev.kind = "trainer"; st.p[m[1]].discard.push(m[2]); if (!sub) handAdd(m[1], -1); }
+    else if ((m = t.match(R.attach))) {
+      ev.kind = "attach";
+      const owner = m[3] || m[1];
+      r = ensure(owner, m[4], m[5]);
+      (/energy/i.test(m[2]) ? r.mon.energy : r.mon.tools).push(m[2]);
+      if (!sub) handAdd(m[1], -1);
+      ev.focus.push({ ...R2(r), tone: "act" });
+    }
+    else if ((m = t.match(R.evolve))) {
+      ev.kind = "evolve";
+      r = ensure(m[1], m[2], m[4]);
+      r.mon.under.push(r.mon.name); r.mon.name = m[3]; r.mon.cond = [];
+      handAdd(m[1], -1);
+      ev.focus.push({ ...R2(r), tone: "act" });
+    }
+    else if ((m = t.match(R.retreat))) {
+      ev.kind = "switch";
+      const P = st.p[m[1]];
+      if (P.active) { P.active.cond = []; P.bench.push(P.active); P.active = null; ev.focus.push({ owner: m[1], loc: "bench", idx: P.bench.length - 1, tone: "act" }); }
+    }
+    else if ((m = t.match(R.attack))) {
+      ev.kind = "attack";
+      const a = find(m[1], m[2]), dmg = +m[6];
+      const tg = find(m[4], m[5]) || ensure(m[4], m[5], "Active Spot");
+      tg.mon.dmg += dmg; st.p[m[1]].dealt += dmg;
+      if (a) ev.focus.push({ ...R2(a), tone: "act" });
+      ev.focus.push({ ...R2(tg), tone: "hit", amount: dmg });
+    }
+    else if ((m = t.match(R.ko))) {
+      ev.kind = "ko";
+      r = find(m[1], m[2]);
+      if (r) {
+        const P = st.p[m[1]], mon = r.mon;
+        P.discard.push(...mon.under, mon.name, ...mon.energy, ...mon.tools);
+        if (r.loc === "active") P.active = null; else P.bench.splice(r.idx, 1);
+        ev.focus.push({ owner: m[1], loc: r.loc, idx: r.idx, tone: "ko", name: mon.name });
+      }
+    }
+    else if ((m = t.match(R.used))) { ev.kind = "ability"; r = find(m[1], m[2]); if (r) ev.focus.push({ ...R2(r), tone: "act" }); }
+    else if ((m = t.match(R.prize))) { ev.kind = "prize"; const P = st.p[m[1]]; P.prizes = Math.max(0, P.prizes - num(m[2])); }
+    else if ((m = t.match(R.added))) { ev.kind = "draw"; handAdd(m[4], m[1] ? 1 : m[2] ? +m[2] : 1); }
+    else if ((m = t.match(R.discFromA))) { ev.kind = "discard"; r = removeAttachment(m[3], m[4], m[2]); if (r) ev.focus.push({ ...R2(r), tone: "act" }); }
+    else if ((m = t.match(R.discFrom))) { ev.kind = "discard"; r = removeAttachment(m[2], m[3], m[1]); if (r) ev.focus.push({ ...R2(r), tone: "act" }); }
+    else if (R.stadiumGone.test(t) && st.stadium) { ev.kind = "stadium"; if (st.p[st.stadium.owner]) st.p[st.stadium.owner].discard.push(st.stadium.name); st.stadium = null; }
+    else if ((m = t.match(R.discN))) {
+      ev.kind = "discard"; const n = +m[2], P = st.p[m[1]];
+      handAdd(m[1], -n);
+      const start = P.discard.length; for (let k = 0; k < n; k++) P.discard.push(UNKNOWN);
+      next = { owner: m[1], fill: "discard", start, n };
+    }
+    else if ((m = t.match(R.discNamed))) { ev.kind = "discard"; handAdd(m[1], -1); st.p[m[1]].discard.push(m[2]); }
+    else if ((m = t.match(R.bottom))) { ev.kind = "hand"; handAdd(m[1], -+m[2]); next = {}; }
+    else if ((m = t.match(R.shufIn))) { ev.kind = "hand"; handAdd(m[1], -+m[2]); next = {}; }
+    else if ((m = t.match(R.movedDeck))) { ev.kind = "hand"; handAdd(m[2], -+m[3]); next = {}; }
+    else if ((m = t.match(R.nowActive))) { ev.kind = "switch"; r = promote(m[1], m[2]); if (r) ev.focus.push({ ...R2(r), tone: "act" }); }
+    else if ((m = t.match(R.switchTo))) { ev.kind = "switch"; r = promote(m[2] || m[1], m[3]); if (r) ev.focus.push({ ...R2(r), tone: "act" }); }
+    else if ((m = t.match(R.counters)) && (r = mention(m[2]))) {
+      ev.kind = "damage"; const d = num(m[1]) * 10;
+      r.mon.dmg += d;
+      const sc = t.match(new RegExp(`Special Condition (${COND})`, "i"));
+      if (sc && !r.mon.cond.includes(sc[1])) r.mon.cond.push(sc[1]);
+      ev.focus.push({ ...R2(r), tone: "hit", amount: d });
+    }
+    else if ((m = t.match(R.cond))) { ev.kind = "status"; r = find(m[1], m[2]); if (r) { if (!r.mon.cond.includes(m[3])) r.mon.cond.push(m[3]); ev.focus.push({ ...R2(r), tone: "act" }); } }
+    else if ((m = t.match(R.uncond))) { ev.kind = "status"; r = find(m[1], m[2]); if (r) { r.mon.cond = r.mon.cond.filter(c => c !== m[3]); ev.focus.push({ ...R2(r), tone: "act" }); } }
+    else if ((m = t.match(R.lost))) {
+      ev.kind = "lost";
+      const owner = m[2] || m[1] || actor;
+      if (owner && st.p[owner]) {
+        const P = st.p[owner], cnt = m[3].match(/^(\d+) cards?$/);
+        if (cnt) { const start = P.lost.length, n = +cnt[1]; for (let k = 0; k < n; k++) P.lost.push(UNKNOWN); next = { owner, fill: "lost", start, n }; }
+        else m[3].split(/,\s*|\s+and\s+/).forEach(c => P.lost.push(c));
+      }
+    }
+    else if ((m = t.match(R.win))) { ev.kind = "win"; st.winner = m[1]; }
+    else if ((m = t.match(R.concede))) { ev.kind = "win"; st.winner = players.find(p => p !== m[1]); }
+    else if (R.end.test(t)) ev.kind = "end";
+    else if (/\bheal(?:s|ed)?\b/i.test(t) && (m = t.match(/(\d+) damage/)) && (r = mention(t))) {
+      ev.kind = "heal"; r.mon.dmg = Math.max(0, r.mon.dmg - +m[1]); ev.focus.push({ ...R2(r), tone: "act" });
+    }
+    else if (R.coin.test(t)) ev.kind = "info";
+
+    expect = next;
+    ev.snap = clone(st);
+    if (ev.kind === "turn") turns.push(events.length);
+    events.push(ev);
+  }
+  if (!events.length) return { error: "That log is empty." };
+  const owner = players.slice().sort((a, b) => named[b] - named[a])[0];
+  return { players, events, turns, logOwner: named[owner] > 0 ? owner : players[1] };
+}
+
+/* ---------- UI ---------- */
+const boardEl = $("#board"), logEl = $("#log"), stripEl = $("#strip"), posEl = $("#pos"), playBtn = $("#bPlay");
+const ICON_PLAY = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+const ICON_PAUSE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+const TAGS = { attack: "ATK", ko: "KO", prize: "PRIZE", evolve: "EVO", win: "WIN", status: "STATUS" };
+const ENERGY = { Grass: "G", Fire: "R", Water: "W", Lightning: "L", Psychic: "P", Fighting: "F", Darkness: "D", Metal: "M", Dragon: "N", Fairy: "Y", Colorless: "C" };
+let G = null, cur = 0, lastCur = 0, timer = null, speed = 1, flipped = false, openPile = null, nameRe = null;
+
+const colorOf = p => (G && p === G.players[0] ? "p1" : "p2");
+const pn = p => `<span class="pn" data-c="${colorOf(p)}">${escH(p)}</span>`;
+const fmt = t => {
+  const h = escH(t);
+  return nameRe ? h.replace(nameRe, s => `<span class="pn" data-c="${colorOf(G.players.find(p => escH(p) === s))}">${s}</span>`) : h;
+};
+function sides() {
+  const bottom = G.logOwner, top = G.players.find(p => p !== bottom);
+  return flipped ? [bottom, top] : [top, bottom];
+}
+function splitName(n) {
+  const m = n.match(/^(.*\S)\s+(ex|EX|GX|V|VMAX|VSTAR|V-UNION|BREAK|LV\.X)$/);
+  return m ? { base: m[1], sfx: m[2] } : { base: n, sfx: "" };
+}
+function pip(e) {
+  const m = e.match(/\b(Grass|Fire|Water|Lightning|Psychic|Fighting|Darkness|Metal|Dragon|Fairy)\b/);
+  if (/^Basic/i.test(e) && m) {
+    const k = m[1];
+    return `<span class="pip ${k === "Lightning" ? "pip--light" : ""}" style="--c:var(--e-${k.toLowerCase()})" title="${escH(e)}">${ENERGY[k]}</span>`;
+  }
+  return `<span class="pip pip--sp" title="${escH(e)}">${escH((e.trim()[0] || "?").toUpperCase())}</span>`;
+}
+function card(mon, active, f) {
+  const { base, sfx } = splitName(mon.name);
+  const tone = f ? f.tone : "";
+  const under = Math.min(mon.under.length, 2);
+  const title = [mon.name, mon.dmg ? `${mon.dmg} damage` : "", mon.energy.length ? `Energy: ${mon.energy.join(", ")}` : "", mon.tools.length ? `Tool: ${mon.tools.join(", ")}` : "", mon.under.length ? `Evolved from ${mon.under.join(" → ")}` : "", mon.cond.join(", ")].filter(Boolean).join(" · ");
+  return `<div class="card ${active ? "card--active" : ""} ${tone ? "t-" + tone : ""}" data-under="${under}" title="${escH(title)}">
+    ${tone === "hit" && f.amount ? `<span class="hitpop">−${f.amount}</span>` : ""}
+    <div class="card-name">${escH(base)}${sfx ? ` <i class="sfx">${escH(sfx)}</i>` : ""}</div>
+    <div class="card-mid">
+      ${mon.cond.length ? `<div class="conds">${mon.cond.map(c => `<span class="cond">${escH(c)}</span>`).join("")}</div>` : ""}
+      ${mon.dmg > 0 ? `<span class="dmg" aria-label="${mon.dmg} damage">${mon.dmg}</span>` : ""}
+    </div>
+    ${mon.tools.map(x => `<div class="tool">${escH(x)}</div>`).join("")}
+    ${mon.energy.length ? `<div class="pips">${mon.energy.map(pip).join("")}</div>` : ""}
+  </div>`;
+}
+const ghost = (name, active) => `<div class="ko-ghost ${active ? "ko-ghost--active" : ""}"><s>${escH(name)}</s><b>Knocked out</b></div>`;
+
+function sideHTML(o, pos, s, foc) {
+  const P = s.p[o], c = colorOf(o);
+  const fAt = (loc, idx) => foc.find(f => f.loc === loc && f.idx === idx && f.tone !== "ko");
+  const ko = foc.find(f => f.tone === "ko");
+  const activeHTML = ko && ko.loc === "active" ? ghost(ko.name, true)
+    : P.active ? card(P.active, true, fAt("active", 0)) : `<div class="slot-empty slot-empty--active">Active</div>`;
+  const bench = P.bench.map((m, i) => card(m, false, fAt("bench", i)));
+  if (ko && ko.loc === "bench") bench.splice(ko.idx, 0, ghost(ko.name, false));
+  const slots = Math.max(5, bench.length);
+  while (bench.length < slots) bench.push(`<div class="slot-empty"></div>`);
+  const prizes = Array.from({ length: 6 }, (_, i) => `<i class="prize ${i < P.prizes ? "" : "taken"}"></i>`).join("");
+  const onTurn = s.turn.player === o && !s.winner;
+  const ownerAttr = escH(o);
+  const head = `<div class="side-head">
+    <span class="pname">${escH(o)}</span>
+    ${s.winner === o ? `<span class="flag">Winner</span>` : onTurn ? `<span class="flag flag--soft">On turn</span>` : ""}
+    <span class="stat"><b>${P.prizes}</b> prize${P.prizes === 1 ? "" : "s"} left</span>
+    <span class="stat" title="Estimated from draws and plays in the log">Hand ≈ <b>${P.hand}</b></span>
+    <button class="stat pilebtn" type="button" data-pile="discard" data-owner="${ownerAttr}">Discard <b>${P.discard.length}</b></button>
+    ${P.lost.length ? `<button class="stat pilebtn" type="button" data-pile="lost" data-owner="${ownerAttr}">Lost Zone <b>${P.lost.length}</b></button>` : ""}
+    <span class="stat">Damage dealt <b>${P.dealt}</b></span>
+  </div>`;
+  const activeRow = `<div class="active-row">${activeHTML}</div>`;
+  const benchRow = `<div class="bench" style="--slots:${slots}" aria-label="Bench">${bench.join("")}</div>`;
+  return `<section class="side side--${pos}" data-c="${c}" aria-label="${ownerAttr}">
+    ${pos === "top" ? head : ""}
+    <div class="side-body">
+      <div class="prizes" aria-label="${P.prizes} Prize cards left">${prizes}</div>
+      <div class="field">${pos === "top" ? benchRow + activeRow : activeRow + benchRow}</div>
+    </div>
+    ${pos === "bottom" ? head : ""}
+  </section>`;
+}
+function railHTML(ev, s) {
+  let caption = fmt(ev.text);
+  if (ev.kind === "turn") caption = s.turn.player ? `${pn(s.turn.player)}’s turn ${s.turn.n} begins.` : "Players draw opening hands and place their first Pokémon.";
+  return `<div class="rail">
+    <div class="rail-turn"><b>${s.turn.player ? `Turn ${s.turn.n}` : "Setup"}</b>${s.turn.player ? pn(s.turn.player) : `<span class="muted">Before turn 1</span>`}</div>
+    <div class="rail-event">
+      <p class="caption">${caption}</p>
+      ${ev.details.length ? `<p class="caption-details">${ev.details.map(escH).join(" · ")}</p>` : ""}
+    </div>
+    <div class="rail-side">
+      ${s.stadium ? `<span class="stadium" data-c="${colorOf(s.stadium.owner)}"><small>Stadium</small>${escH(s.stadium.name)}</span>` : ""}
+      ${s.winner ? `<span class="winner" data-c="${colorOf(s.winner)}">${escH(s.winner)} wins</span>` : ""}
+    </div>
+  </div>`;
+}
+function render() {
+  const ev = G.events[cur], s = ev.snap, [top, bot] = sides();
+  boardEl.innerHTML = sideHTML(top, "top", s, ev.focus.filter(f => f.owner === top)) + railHTML(ev, s) + sideHTML(bot, "bottom", s, ev.focus.filter(f => f.owner === bot));
+}
+
+function buildLog() {
+  logEl.innerHTML = G.events.map((e, i) => {
+    if (e.kind === "turn") {
+      const m = e.text.match(/^Turn # (\d+) - (.+)'s Turn/);
+      return `<button class="row row--turn fut" type="button" data-i="${i}" ${m ? `data-c="${colorOf(m[2])}"` : ""}>${m ? `Turn ${m[1]} · ${pn(m[2])}` : escH(e.text)}</button>`;
+    }
+    const tag = TAGS[e.kind] ? `<span class="tag tag--${e.kind}">${TAGS[e.kind]}</span>` : "<span></span>";
+    return `<button class="row fut d${Math.min(e.depth, 2)}" type="button" data-i="${i}"><span class="ln">${i}</span><span class="tx">${fmt(e.text)}${e.details.length ? `<span class="dt">${e.details.map(escH).join(" · ")}</span>` : ""}</span>${tag}</button>`;
+  }).join("");
+  $("#logCount").textContent = `${G.events.length} steps`;
+  lastCur = -1;
+}
+function syncLog() {
+  const rows = logEl.children;
+  if (lastCur < 0) { for (let k = 0; k < rows.length; k++) rows[k].classList.toggle("fut", k > cur); }
+  else { const a = Math.min(lastCur, cur), b = Math.max(lastCur, cur); for (let k = a; k <= b; k++) rows[k].classList.toggle("fut", k > cur); }
+  if (lastCur >= 0 && rows[lastCur]) rows[lastCur].classList.remove("is-cur");
+  const row = rows[cur]; row.classList.add("is-cur"); lastCur = cur;
+  const top = row.offsetTop, h = row.offsetHeight, sc = logEl.scrollTop, vh = logEl.clientHeight;
+  if (top < sc + 36 || top + h > sc + vh) logEl.scrollTop = Math.max(0, top - vh / 3);
+}
+
+function buildStrip() {
+  const N = G.events.length, starts = G.turns.slice();
+  if (starts[0] !== 0) starts.unshift(0);
+  let html = "";
+  starts.forEach((s, k) => {
+    const e = (starts[k + 1] ?? N), ev = G.events[s];
+    const m = ev.text.match(/^Turn # (\d+) - (.+)'s Turn/);
+    const w = ((e - s) / N) * 100;
+    html += `<div class="seg" ${m ? `data-c="${colorOf(m[2])}"` : ""} style="left:${(s / N) * 100}%;width:${w}%" title="${escH(m ? `Turn ${m[1]} · ${m[2]}` : "Setup")}">${w > 3.2 ? `<span>${m ? "T" + m[1] : "Setup"}</span>` : ""}</div>`;
+  });
+  G.events.forEach((e, i) => { if (e.kind === "ko") html += `<i class="tick" style="left:${((i + 0.5) / N) * 100}%"></i>`; });
+  html += `<i class="head" id="head"></i>`;
+  stripEl.innerHTML = html;
+  stripEl.setAttribute("aria-valuemin", "0");
+  stripEl.setAttribute("aria-valuemax", String(N - 1));
+}
+function syncStrip() {
+  const N = G.events.length, s = G.events[cur].snap;
+  $("#head").style.left = `${((cur + 0.5) / N) * 100}%`;
+  stripEl.setAttribute("aria-valuenow", String(cur));
+  stripEl.setAttribute("aria-valuetext", `Step ${cur}, ${s.turn.player ? `turn ${s.turn.n}, ${s.turn.player}` : "setup"}`);
+  posEl.textContent = `Step ${cur} / ${N - 1}`;
+}
+
+function seek(i) {
+  if (!G) return;
+  cur = Math.max(0, Math.min(G.events.length - 1, i | 0));
+  render(); syncLog(); syncStrip();
+  if (openPile) renderPile();
+}
+const turnStarts = () => G.turns.filter(i => i > 0 || G.events[i].kind === "turn");
+function prevTurn() { const t = turnStarts().filter(i => i < cur); seek(t.length ? t[t.length - 1] : 0); }
+function nextTurn() { const t = turnStarts().find(i => i > cur); seek(t ?? G.events.length - 1); }
+
+function delay() {
+  const k = G.events[cur].kind;
+  const base = k === "turn" ? 1200 : k === "attack" || k === "ko" || k === "win" ? 1500 : 700;
+  return base / speed;
+}
+function tick() {
+  if (!G || cur >= G.events.length - 1) return stop();
+  seek(cur + 1);
+  timer = setTimeout(tick, delay());
+}
+function play() {
+  if (!G) return;
+  if (cur >= G.events.length - 1) seek(0);
+  clearTimeout(timer); timer = setTimeout(tick, 500 / speed);
+  playBtn.innerHTML = ICON_PAUSE; playBtn.setAttribute("aria-label", "Pause");
+}
+function stop() {
+  clearTimeout(timer); timer = null;
+  playBtn.innerHTML = ICON_PLAY; playBtn.setAttribute("aria-label", "Play");
+}
+const playing = () => timer !== null;
+
+function load(text, isSample) {
+  const res = parseLog(text);
+  if (res.error) return res.error;
+  stop(); closePile();
+  G = res; flipped = false;
+  nameRe = new RegExp(G.players.map(p => escR(escH(p))).sort((a, b) => b.length - a.length).join("|"), "g");
+  $("#match").innerHTML = `${pn(G.players[0])}<span class="vs">vs</span>${pn(G.players[1])}`;
+  $("#sampleTag").hidden = !isSample;
+  buildLog(); buildStrip();
+  const firstTurn = G.turns.find(i => G.events[i].snap.turn.player);
+  seek(firstTurn ? firstTurn - 1 : 0);
+  if (!isSample) { try { localStorage.setItem(KEY, text); } catch (e) {} }
+  return null;
+}
+
+/* Piles */
+function renderPile() {
+  const P = G.events[cur].snap.p[openPile.owner];
+  if (!P) return closePile();
+  const arr = openPile.pile === "lost" ? P.lost : P.discard;
+  const counts = new Map();
+  for (let k = arr.length - 1; k >= 0; k--) counts.set(arr[k], (counts.get(arr[k]) || 0) + 1);
+  $("#pileTitle").textContent = `${openPile.owner} · ${openPile.pile === "lost" ? "Lost Zone" : "Discard pile"}`;
+  $("#pileSub").textContent = `${arr.length} card${arr.length === 1 ? "" : "s"} at step ${cur}, most recent first.`;
+  $("#pileBody").innerHTML = arr.length
+    ? `<ul class="pile-list">${[...counts].map(([n, c]) => `<li><span>${n === UNKNOWN ? "<span class='muted'>Card not named in log</span>" : escH(n)}</span><b>×${c}</b></li>`).join("")}</ul>`
+    : `<p class="empty-note">Nothing here yet.</p>`;
+}
+function closePile() { openPile = null; $("#pileSheet").hidden = true; }
+
+/* Paste sheet */
+function openPaste(text, err) {
+  stop();
+  $("#logInput").value = text || "";
+  const e = $("#pasteErr"); e.hidden = !err; e.textContent = err || "";
+  $("#pasteSheet").hidden = false;
+  setTimeout(() => $("#logInput").focus(), 0);
+}
+const closePaste = () => { $("#pasteSheet").hidden = true; };
+
+/* Wiring */
+$("#bOpen").addEventListener("click", () => openPaste(""));
+$("#bCancel").addEventListener("click", closePaste);
+$("#bSample").addEventListener("click", () => { load($("#sample").textContent, true); closePaste(); });
+$("#bLoad").addEventListener("click", () => {
+  const t = $("#logInput").value;
+  if (!t.trim()) { const e = $("#pasteErr"); e.hidden = false; e.textContent = "Paste a battle log first."; return; }
+  const err = load(t, false);
+  if (err) { const e = $("#pasteErr"); e.hidden = false; e.textContent = err; return; }
+  closePaste();
+});
+$("#pasteSheet").addEventListener("click", e => { if (e.target.id === "pasteSheet") closePaste(); });
+$("#pileSheet").addEventListener("click", e => { if (e.target.id === "pileSheet") closePile(); });
+$("#bPileClose").addEventListener("click", closePile);
+$("#bFlip").addEventListener("click", () => { flipped = !flipped; if (G) render(); });
+$("#bPrev").addEventListener("click", () => { stop(); seek(cur - 1); });
+$("#bNext").addEventListener("click", () => { stop(); seek(cur + 1); });
+$("#bPrevTurn").addEventListener("click", () => { stop(); prevTurn(); });
+$("#bNextTurn").addEventListener("click", () => { stop(); nextTurn(); });
+playBtn.addEventListener("click", () => (playing() ? stop() : play()));
+$("#speed").addEventListener("change", e => { speed = +e.target.value || 1; if (playing()) play(); });
+logEl.addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (b) { stop(); seek(+b.dataset.i); } });
+boardEl.addEventListener("click", e => {
+  const b = e.target.closest("[data-pile]");
+  if (!b) return;
+  openPile = { owner: b.dataset.owner, pile: b.dataset.pile };
+  $("#pileSheet").hidden = false; renderPile();
+});
+
+let dragging = false;
+const seekX = x => { const r = stripEl.getBoundingClientRect(); seek(Math.floor(((x - r.left) / r.width) * G.events.length)); };
+stripEl.addEventListener("pointerdown", e => { if (!G) return; stop(); dragging = true; stripEl.setPointerCapture(e.pointerId); seekX(e.clientX); });
+stripEl.addEventListener("pointermove", e => { if (dragging) seekX(e.clientX); });
+stripEl.addEventListener("pointerup", () => { dragging = false; });
+stripEl.addEventListener("pointercancel", () => { dragging = false; });
+
+document.addEventListener("keydown", e => {
+  if (!G || e.target.closest("textarea,input,select")) return;
+  if (!$("#pasteSheet").hidden) { if (e.key === "Escape") closePaste(); return; }
+  if (e.key === "Escape" && openPile) return closePile();
+  if (e.key === "ArrowLeft") { e.preventDefault(); stop(); e.shiftKey ? prevTurn() : seek(cur - 1); }
+  else if (e.key === "ArrowRight") { e.preventDefault(); stop(); e.shiftKey ? nextTurn() : seek(cur + 1); }
+  else if (e.key === "Home") { e.preventDefault(); stop(); seek(0); }
+  else if (e.key === "End") { e.preventDefault(); stop(); seek(G.events.length - 1); }
+  else if (e.key === " " && !e.target.closest("button")) { e.preventDefault(); playing() ? stop() : play(); }
+});
+document.addEventListener("paste", e => {
+  if (e.target.closest && e.target.closest("textarea,input")) return;
+  const t = (e.clipboardData && e.clipboardData.getData("text")) || "";
+  if (!/Turn # \d+|opening hand/.test(t)) return;
+  e.preventDefault();
+  const err = load(t, false);
+  if (err) openPaste(t, err);
+});
+
+/* Boot: last pasted log in this browser, otherwise the sample */
+playBtn.innerHTML = ICON_PLAY;
+let stored = null;
+try { stored = localStorage.getItem(KEY); } catch (e) {}
+if (!(stored && !load(stored, false))) load($("#sample").textContent, true);
+})();
+</script>

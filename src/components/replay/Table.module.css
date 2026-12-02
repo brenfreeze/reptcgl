@@ -1,0 +1,243 @@
+/* Table effects: the Trainer card played beside the Active Spot, and the Ability indicator. */
+.rel {
+  position: relative;
+}
+.anchor {
+  position: relative;
+  display: flex;
+}
+
+/* Absolutely positioned beside the Active, so it never shifts layout. */
+/* Larger than the Active so the played card reads at a glance. It grows toward the center rail
+   (bottom side: upward from the Active's bottom edge; top side: downward from its top edge). */
+.played {
+  position: absolute;
+  top: 0;
+  /* On a phone, never wider than the space right of a centered Active. */
+  width: min(calc(var(--A) * 1.45), calc(50vw - var(--A) / 2 - 40px));
+  aspect-ratio: 63 / 88;
+  border-radius: 7px;
+  box-sizing: border-box;
+  z-index: 3;
+  background: var(--card);
+  border: 1px solid var(--pc);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.35);
+  animation: playIn 0.32s ease-out;
+}
+.right {
+  left: calc(100% + 12px);
+  top: auto;
+  bottom: 0;
+}
+.left {
+  right: calc(100% + 12px);
+}
+.fromHand {
+  --from: 28%;
+}
+.fromHandTop {
+  --from: -28%;
+}
+.fb {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px;
+  text-align: center;
+  overflow: hidden;
+}
+.fbName {
+  font: 600 clamp(10px, 13cqw, 16px) / 1.1 var(--font-display);
+  overflow-wrap: anywhere;
+}
+.fbKind {
+  font: 600 9px var(--font-sans);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--muted);
+}
+.playedBox {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  border-radius: inherit;
+  overflow: hidden;
+}
+@keyframes playIn {
+  from {
+    opacity: 0;
+    transform: translateY(var(--from, 0)) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Used earlier this turn: settled tilt (static, no re-animation), no outline. */
+.ability {
+  transform: rotate(8deg);
+  z-index: 2;
+}
+/* Being used on this step: focus outline + tilt animation. */
+.abilityNow {
+  transform: rotate(8deg);
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  animation: tilt 0.4s ease-out;
+  z-index: 2;
+}
+@keyframes tilt {
+  from {
+    transform: none;
+  }
+}
+.badgeMuted {
+  opacity: 0.8;
+  filter: saturate(0.55);
+}
+.badge {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  /* Wider than small bench tiles so the name stays readable; the full name is in `title`. */
+  max-width: 13em;
+  box-sizing: border-box;
+  padding: 0 6px;
+  border-radius: 99px;
+  background: var(--focus);
+  color: var(--accent-ink);
+  font: 700 9px/13px var(--font-sans);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .played,
+  .abilityNow,
+  .pick {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* A retreating Active waits beside the Active Spot (out of flow: no layout shift). */
+.retreating {
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  opacity: 0.88;
+  transform: rotate(-4deg);
+  animation: retreatOut 0.3s ease-out;
+}
+.retreating.left {
+  transform: rotate(4deg);
+}
+.retreatTag {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  z-index: 3;
+  translate: -50% 0;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: var(--pc);
+  color: var(--bg);
+  font: 600 9px/1.5 var(--font-sans);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+@keyframes retreatOut {
+  from {
+    opacity: 0;
+    translate: 0 0;
+  }
+}
+
+/* Picked cards: placed over the requesting card, 50% of its height down. Out of flow. */
+.picks {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+.pick {
+  position: absolute;
+  aspect-ratio: 63 / 88;
+  box-sizing: border-box;
+  border-radius: 6px;
+  pointer-events: auto;
+  box-shadow: 0 3px 10px rgb(0 0 0 / 0.4);
+  transition: left 0.2s ease-out;
+  animation: pickIn 0.25s ease-out;
+}
+.pickBox {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  border-radius: inherit;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--card-edge);
+  box-sizing: border-box;
+}
+.pickBack {
+  position: absolute;
+  inset: 0;
+}
+/* Discarded marker: a small trash chip in the top-left corner (stays visible in a fan). */
+.pickTag {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  z-index: 1;
+  width: 15px;
+  height: 15px;
+  padding: 2px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--dmg);
+  color: var(--on-dmg);
+  box-shadow:
+    0 0 0 1.5px #fff,
+    0 1px 3px rgb(0 0 0 / 0.4);
+  pointer-events: none;
+}
+.pickTagAttach {
+  background: var(--focus);
+  color: var(--bg);
+}
+@keyframes pickIn {
+  from {
+    transform: translateY(calc(var(--dy) * -1)) scale(0.94);
+  }
+}
+/* Drawn cards come from the deck side: each fades in sliding right to left, one after another. */
+.pick[data-kind="drew"] {
+  animation: drawIn 0.34s ease-out both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+@keyframes drawIn {
+  from {
+    opacity: 0;
+    transform: translateX(90%);
+  }
+}

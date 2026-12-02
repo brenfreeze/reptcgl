@@ -1,0 +1,43 @@
+.panel {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  border-radius: 14px;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.35);
+  background: var(--card);
+  border: 1px solid var(--card-edge);
+  overflow: hidden;
+  animation: pop 0.12s ease-out;
+}
+.text {
+  padding: 14px;
+  font: 600 15px/1.35 var(--font-display);
+  white-space: pre-line;
+  color: var(--fg);
+}
+.trigger {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}
+.credit {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font: 500 10px/1.5 var(--font-sans);
+}
