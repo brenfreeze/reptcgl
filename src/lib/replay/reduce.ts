@@ -88,11 +88,12 @@ function place(s: S, owner: PlayerId, name: string, zone: Zone): Found | null {
 }
 
 /** Make `name` the Active Pokémon. The old Active takes the slot it left (or the end of the Bench). */
-function promote(s: S, owner: PlayerId, name: string): Found | null {
+function promote(s: S, owner: PlayerId, name: string, uid?: number): Found | null {
   const p = s.players[owner];
   if (!p) return null;
   p.retreating = false; // a new Active is named: any retreat completes here
-  const i = p.bench.findIndex((m) => sameName(m.name, name));
+  const byUid = uid === undefined ? -1 : p.bench.findIndex((m) => m.uid === uid);
+  const i = byUid >= 0 ? byUid : p.bench.findIndex((m) => sameName(m.name, name));
   // TCG Live only says "X is now in the Active Spot" when a Pokémon moves there. If the Active is
   // already an X, it's a different copy of X coming up from the Bench (two Mega Rayquaza ex):
   // swap them. Only with no X on the Bench is the line a no-op.
@@ -111,7 +112,13 @@ function promote(s: S, owner: PlayerId, name: string): Found | null {
   return { owner, zone: "active", index: 0, mon };
 }
 
-function removeAttachment(s: S, owner: PlayerId, from: string, cardText: string): Found | null {
+function removeAttachment(
+  s: S,
+  owner: PlayerId,
+  from: string,
+  cardText: string,
+  uid?: number,
+): Found | null {
   const p = s.players[owner];
   if (!p) return null;
   if (/^(hand|deck)$/i.test(from)) {
@@ -119,7 +126,7 @@ function removeAttachment(s: S, owner: PlayerId, from: string, cardText: string)
     p.discard.push(cardText);
     return null;
   }
-  const f = findPokemon(s as GameState, owner, from);
+  const f = locate(s, owner, from, uid ?? null);
   const counted = cardText.match(/^(\d+) (.+)$/);
   const n = counted ? Number(counted[1]) : 1;
   const name = counted?.[2] ?? cardText;
@@ -280,7 +287,7 @@ export function reduce(state: GameState, action: Action): Reduced {
         break;
       }
       case "detach": {
-        const f = removeAttachment(s, action.owner, action.from, action.card);
+        const f = removeAttachment(s, action.owner, action.from, action.card, action.uid);
         if (f) focus.push(at(f, "actor"));
         break;
       }
@@ -302,7 +309,7 @@ export function reduce(state: GameState, action: Action): Reduced {
         else removeCount(handOf(s, action.player), action.count);
         break;
       case "switch": {
-        const f = promote(s, action.owner, action.pokemon);
+        const f = promote(s, action.owner, action.pokemon, action.uid);
         if (f) focus.push(at(f, "actor"));
         break;
       }

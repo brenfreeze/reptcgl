@@ -1,0 +1,214 @@
+Setup
+brenfreeze chose tails for the opening coin flip.
+Kellbry won the coin toss.
+Kellbry decided to go first.
+brenfreeze drew 7 cards for the opening hand.
+- 7 drawn cards.
+   • Basic Psychic Energy, Lillie's Determination, Prism Energy, Ultra Ball, Poké Pad, Thundurus, Thundurus
+Kellbry drew 7 cards for the opening hand.
+- 7 drawn cards.
+brenfreeze played Thundurus to the Active Spot.
+Kellbry played Mega Rayquaza ex to the Active Spot.
+
+Kellbry's Turn
+Kellbry drew a card.
+Kellbry played Mega Rayquaza ex to the Bench.
+Kellbry's Mega Rayquaza ex used Ruler's Roar.
+- Kellbry attached Basic Fire Energy to Mega Rayquaza ex on the Bench.
+- brenfreeze shuffled their cards.
+Kellbry attached Basic Fire Energy to Mega Rayquaza ex on the Bench.
+Kellbry played Oricorio ex to the Bench.
+Kellbry ended their turn.
+
+brenfreeze's Turn
+brenfreeze drew Tornadus.
+brenfreeze played Tornadus to the Bench.
+brenfreeze played Poké Pad.
+- brenfreeze drew Enamorus.
+- brenfreeze shuffled their deck.
+brenfreeze played Enamorus to the Bench.
+brenfreeze attached Basic Psychic Energy to Enamorus on the Bench.
+brenfreeze played Thundurus to the Bench.
+brenfreeze played Lillie's Determination.
+- brenfreeze shuffled 2 cards into their deck.
+   • Prism Energy, Ultra Ball
+- brenfreeze drew 8 cards.
+   • Prism Energy, Enamorus, Landorus, Crispin, Brock's Scouting, Lillie's Determination, Lillie's Determination, Precious Trolley
+brenfreeze played Precious Trolley.
+- brenfreeze drew 2 cards and played them to the Bench.
+   • Latias ex, Landorus
+- brenfreeze shuffled their deck.
+brenfreeze ended their turn.
+
+Kellbry's Turn
+Kellbry drew a card.
+Kellbry played Dawn.
+- Kellbry drew 3 cards.
+   • Latias ex, Charmeleon, Mega Charizard X ex
+- Kellbry shuffled their deck.
+Kellbry played Latias ex to the Bench.
+Kellbry played Mega Signal.
+- Kellbry drew Mega Rayquaza ex.
+- Kellbry shuffled their deck.
+Kellbry played Mega Rayquaza ex to the Bench.
+Kellbry's Mega Rayquaza ex used Ruler's Roar.
+- Kellbry attached Basic Lightning Energy to Mega Rayquaza ex on the Bench.
+- brenfreeze shuffled their cards.
+Kellbry retreated Mega Rayquaza ex to the Bench.
+Kellbry's Mega Rayquaza ex is now in the Active Spot.
+Kellbry ended their turn.
+
+brenfreeze's Turn
+brenfreeze drew Basic Fighting Energy.
+brenfreeze played Crispin.
+- brenfreeze drew Basic Psychic Energy.
+- brenfreeze attached Basic Lightning Energy to Thundurus in the Active Spot.
+- brenfreeze shuffled their deck.
+brenfreeze attached Basic Psychic Energy to Enamorus on the Bench.
+brenfreeze's Thundurus used Thunderous Edge on Kellbry’s Mega Rayquaza ex for 180 damage. Kellbry's Mega Rayquaza ex took 90 more damage because of Lightning Weakness.
+- Damage breakdown:
+   • Base damage: 90 damage
+   • Weakness to Lightning: 90 damage
+   • Total damage: 180 damage
+
+
+Kellbry's Turn
+Kellbry drew a card.
+Kellbry played Firebreather.
+- Kellbry drew 5 cards.
+   • Basic Fire Energy, Basic Fire Energy, Basic Fire Energy, Basic Fire Energy, Basic Fire Energy
+- Kellbry shuffled their deck.
+Kellbry attached Basic Fire Energy to Mega Rayquaza ex on the Bench.
+Kellbry retreated Mega Rayquaza ex to the Bench.
+Kellbry's Mega Rayquaza ex is now in the Active Spot.
+Kellbry ended their turn.
+
+brenfreeze's Turn
+brenfreeze drew Poké Pad.
+brenfreeze attached Prism Energy to Thundurus on the Bench.
+brenfreeze's Thundurus used Thunderous Edge on Kellbry’s Mega Rayquaza ex for 180 damage. Kellbry's Mega Rayquaza ex took 90 more damage because of Lightning Weakness.
+- Damage breakdown:
+   • Base damage: 90 damage
+   • Weakness to Lightning: 90 damage
+   • Total damage: 180 damage
+
+
+Kellbry's Turn
+Kellbry drew a card.
+Kellbry attached Basic Fire Energy to Mega Rayquaza ex in the Active Spot.
+Kellbry played Dawn.
+- Kellbry drew 2 cards.
+   • Charmander, Mega Charizard X ex
+- Kellbry shuffled their deck.
+Kellbry played Charmander to the Bench.
+Kellbry's Mega Rayquaza ex used Storm Emerald on brenfreeze’s Thundurus for 250 damage.
+- Damage breakdown:
+   • 5 attached Energy: 250 damage
+
+brenfreeze's Thundurus was Knocked Out!
+Basic Lightning Energy was discarded from brenfreeze's Thundurus.
+Kellbry took a Prize card.
+A card was added to Kellbry's hand.
+brenfreeze's Enamorus is now in the Active Spot.
+
+brenfreeze's Turn
+brenfreeze drew Tornadus.
+brenfreeze played Enamorus to the Bench.
+brenfreeze played Poké Pad.
+- brenfreeze drew Thundurus.
+- brenfreeze shuffled their deck.
+brenfreeze attached Basic Fighting Energy to Landorus on the Bench.
+brenfreeze's Enamorus used Rising Heart on Kellbry’s Mega Rayquaza ex for 200 damage.
+- Damage breakdown:
+   • Base damage: 100 damage
+   • Pokémon ex: 100 damage
+   • Total damage: 200 damage
+
+Kellbry's Mega Rayquaza ex was Knocked Out!
+- 3 cards were discarded from Kellbry's Mega Rayquaza ex.
+   • Basic Lightning Energy, Basic Fire Energy, Basic Fire Energy
+brenfreeze took 3 Prize cards.
+Pokégear 3.0 was added to brenfreeze's hand.
+Poké Pad was added to brenfreeze's hand.
+Brave Bangle was added to brenfreeze's hand.
+Kellbry's Mega Rayquaza ex is now in the Active Spot.
+
+Kellbry's Turn
+Kellbry drew a card.
+Kellbry played Rare Candy.
+- Kellbry evolved Charmander to Mega Charizard X ex on the Bench.
+Kellbry's Oricorio ex used Excited Turbo.
+- Kellbry attached Basic Fire Energy to Mega Charizard X ex on the Bench.
+- Kellbry attached Basic Fire Energy to Mega Charizard X ex on the Bench.
+- Kellbry attached Basic Fire Energy to Mega Charizard X ex on the Bench.
+Kellbry played Energy Recycler.
+- Kellbry shuffled 3 cards into their deck.
+   • Basic Lightning Energy, Basic Fire Energy, Basic Fire Energy
+Kellbry retreated Mega Rayquaza ex to the Bench.
+Kellbry's Mega Charizard X ex is now in the Active Spot.
+Kellbry's Mega Charizard X ex used Inferno X on brenfreeze’s Enamorus for 180 damage.
+- Damage breakdown:
+   • 2 selected Energy: 180 damage
+
+- 2 cards were discarded from Kellbry's Mega Rayquaza ex.
+   • Basic Fire Energy, Basic Fire Energy
+brenfreeze's Enamorus was Knocked Out!
+- 2 cards were discarded from brenfreeze's Enamorus.
+   • Basic Psychic Energy, Basic Psychic Energy
+Kellbry took a Prize card.
+A card was added to Kellbry's hand.
+brenfreeze's Latias ex is now in the Active Spot.
+
+brenfreeze's Turn
+brenfreeze drew Prism Energy.
+brenfreeze played Pokégear 3.0.
+- brenfreeze shuffled their deck.
+brenfreeze attached Brave Bangle to Thundurus on the Bench.
+brenfreeze played Tornadus to the Bench.
+brenfreeze attached Prism Energy to Enamorus on the Bench.
+brenfreeze played Lillie's Determination.
+- brenfreeze shuffled 5 cards into their deck.
+   • Landorus, Brock's Scouting, Lillie's Determination, Thundurus, Poké Pad
+- brenfreeze drew 6 cards.
+   • Boss's Orders, Energy Switch, Energy Switch, Tornadus, Ultra Ball, Ultra Ball
+brenfreeze retreated Latias ex to the Bench.
+brenfreeze's Tornadus is now in the Active Spot.
+brenfreeze's Tornadus used Corkscrew Dive on Kellbry’s Mega Charizard X ex for 70 damage.
+
+Kellbry's Turn
+Kellbry drew a card.
+Kellbry played Crispin.
+- Kellbry drew Basic Lightning Energy.
+- Kellbry attached Basic Fire Energy to Mega Charizard X ex in the Active Spot.
+- Kellbry shuffled their deck.
+Kellbry attached Basic Lightning Energy to Mega Rayquaza ex on the Bench.
+Kellbry's Mega Charizard X ex used Inferno X on brenfreeze’s Tornadus for 180 damage.
+- Damage breakdown:
+   • 2 selected Energy: 180 damage
+
+- 2 cards were discarded from Kellbry's Mega Charizard X ex.
+   • Basic Fire Energy, Basic Fire Energy
+brenfreeze's Tornadus was Knocked Out!
+Kellbry took a Prize card.
+A card was added to Kellbry's hand.
+brenfreeze's Thundurus is now in the Active Spot.
+
+brenfreeze's Turn
+brenfreeze drew Tornadus.
+brenfreeze played Boss's Orders.
+- Kellbry's Mega Rayquaza ex was switched with Kellbry's Mega Charizard X ex to become the Active Pokémon.
+Kellbry's Mega Rayquaza ex is now in the Active Spot.
+brenfreeze's Thundurus used Thunderous Edge on Kellbry’s Mega Rayquaza ex for 240 damage. Kellbry's Mega Rayquaza ex took 120 more damage because of Lightning Weakness.
+- Damage breakdown:
+   • Base damage: 90 damage
+   • (Pokémon Tool) Brave Bangle: 30 damage
+   • Weakness to Lightning: 120 damage
+   • Total damage: 240 damage
+
+Kellbry's Mega Rayquaza ex was Knocked Out!
+Basic Lightning Energy was discarded from Kellbry's Mega Rayquaza ex.
+brenfreeze took 3 Prize cards.
+Basic Lightning Energy was added to brenfreeze's hand.
+Lillie's Determination was added to brenfreeze's hand.
+Basic Fighting Energy was added to brenfreeze's hand.
+All Prize cards taken. brenfreeze wins.

@@ -119,6 +119,74 @@ function expectationFor(action: Action, before: GameState): Expectation | null {
   }
 }
 
+/** `owner`'s Pokémon named `name`, Active first. */
+function sameNamed(state: GameState, owner: PlayerId, name: string) {
+  const p = state.players[owner];
+  return [p?.active, ...(p?.bench ?? [])].filter(
+    (m): m is NonNullable<typeof m> => !!m && sameName(m.name, name),
+  );
+}
+
+/**
+ * With two or more same-named Pokémon, the uid of the one whose attachments include every listed
+ * card ("2 cards were discarded from Kellbry's Mega Rayquaza ex." + "Basic Fire Energy, Basic
+ * Fire Energy"). Undefined when the name is unique or nothing fits (the reducer picks by name).
+ */
+function holderOf(
+  state: GameState,
+  owner: PlayerId,
+  name: string,
+  cards: readonly string[],
+): number | undefined {
+  const mons = sameNamed(state, owner, name);
+  if (mons.length < 2) return undefined;
+  const fits = mons.find((m) => {
+    const pool = [...m.energy, ...m.tools].map((x) => x.toLowerCase());
+    return cards.every((c) => {
+      const i = pool.indexOf(c.toLowerCase());
+      if (i < 0) return false;
+      pool.splice(i, 1);
+      return true;
+    });
+  });
+  return fits?.uid;
+}
+
+/**
+ * A switch to a name two Bench Pokémon share (Boss's Orders on one of two Mega Rayquaza ex): the
+ * line doesn't say which. If that Pokémon is Knocked Out before the turn ends (and before it
+ * leaves the Active Spot), it was the more damaged one: same card, same HP. Otherwise undefined
+ * (the reducer takes the first by name).
+ */
+function switchTarget(
+  state: GameState,
+  owner: PlayerId,
+  name: string,
+  rest: readonly Line[],
+  re: Patterns,
+): number | undefined {
+  const bench = state.players[owner]?.bench.filter((m) => sameName(m.name, name)) ?? [];
+  if (bench.length < 2) return undefined;
+  let restated = false;
+  for (const line of rest) {
+    const t = line.text;
+    if (TURN.test(t)) return undefined;
+    const ko = t.match(re.knockOut);
+    if (ko && ko[1] === owner && sameName(ko[2] ?? "", name)) {
+      return bench.reduce((a, b) => (b.damage > a.damage ? b : a)).uid;
+    }
+    const now = t.match(re.nowActive);
+    if (now && now[1] === owner && sameName(now[2] ?? "", name) && !restated) {
+      restated = true; // "X is now in the Active Spot." restating this switch
+      continue;
+    }
+    // It left the Active Spot (retreat, another switch): later lines say nothing about it.
+    const moved = t.match(re.retreat) ?? t.match(re.switchedWith) ?? now;
+    if (moved && moved[1] === owner) return undefined;
+  }
+  return undefined;
+}
+
 /** Whether `names` is exactly the cards making up that Pokémon: it, what's under it, attachments. */
 function stackListed(
   state: GameState,
@@ -159,13 +227,17 @@ function applyList(
       });
     } else if (exp.kind === "detachNamed") {
       next = exp.before;
-      for (const card of names.slice(0, exp.n))
+      const cards = names.slice(0, exp.n);
+      // Two same-named Pokémon (two Mega Rayquaza ex): the cards came off the one holding them.
+      const uid = holderOf(exp.before, exp.owner, exp.from, cards);
+      for (const card of cards)
         next = reduce(next, {
           type: "detach",
           player: null,
           owner: exp.owner,
           card,
           from: exp.from,
+          ...(uid !== undefined ? { uid } : {}),
         }).state;
     } else if (exp.kind === "handOut") {
       const leaving = exp.source ? stackListed(next, exp.source, names) : false;
@@ -269,7 +341,8 @@ export function buildReplay(text: string): Replay | ParseError {
     !SETUP.test(line.text) &&
     (expect !== null || line.depth >= 2);
 
-  for (const line of lines) {
+  for (let li = 0; li < lines.length; li++) {
+    const line = lines[li]!;
     const t = line.text;
     const prev = steps.at(-1);
 
@@ -307,6 +380,10 @@ export function buildReplay(text: string): Replay | ParseError {
       steps.findLast((s) => s.depth === 0)?.action.type === "attack"
     )
       action = { type: "stadiumRemoved" };
+    if (action.type === "switch") {
+      const uid = switchTarget(state, action.owner, action.pokemon, lines.slice(li + 1), re);
+      if (uid !== undefined) action = { ...action, uid };
+    }
     const before = state;
     const { state: after, focus } = reduce(state, action);
     state = after;

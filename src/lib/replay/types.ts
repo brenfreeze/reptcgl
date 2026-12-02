@@ -120,13 +120,22 @@ export type Action =
       fromDiscard?: boolean; // "moved P's … to their hand" (Night Stretcher, Tarragon)
     }
   // row 20. `from` is a Pokémon name, or "hand" / "deck" for a plain discard.
-  | { type: "detach"; player: PlayerId | null; owner: PlayerId; card: string; from: string }
+  | {
+      type: "detach";
+      player: PlayerId | null;
+      owner: PlayerId;
+      card: string;
+      from: string;
+      /** Which same-named Pokémon, when build.ts could tell (the one holding the listed cards). */
+      uid?: number;
+    }
   | { type: "stadiumRemoved" } // row 21
   // rows 22–23. `card` null = unnamed count (placeholders pushed, list may fill them).
   | { type: "discard"; player: PlayerId; count: number; card: string | null }
   // rows 24–26. `cards` set when the line names them ("shuffled Boss's Orders into their deck").
   | { type: "handToDeck"; player: PlayerId; count: number; cards?: string[] }
-  | { type: "switch"; owner: PlayerId; pokemon: string } // rows 27–28
+  // rows 27–28. `uid`: which same-named Bench Pokémon, when build.ts could tell from later lines.
+  | { type: "switch"; owner: PlayerId; pokemon: string; uid?: number }
   // row 29. `uid` pins the exact Pokémon when the classifier resolved it on the board.
   | {
       type: "placeCounters";
