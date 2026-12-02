@@ -74,6 +74,7 @@ Planned layout (PRD §5):
   - **Opening links:** `useShareLink` (`hooks.ts`) opens a short-link log or a `#log=` link.
   - **Database access:** the Neon integration is connected to Development too, with its variables non-sensitive. So `vercel env pull .env.local --yes` gives local dev a working `DATABASE_URL`, and `pnpm db:migrate` applies migrations from it. On Vercel, `pnpm build` runs `db:migrate` first. e2e runs with `DATABASE_URL=""` and `SHARE_STORE=memory` (`playwright.config.ts`): shares live in the server's memory, so the real paste → `/r/<id>` flow is tested without touching Neon. Tests intercept `/api/share` to cover the offline fallback. Never set `SHARE_STORE=memory` in a deployment.
 - `src/stores/playback.ts`: Zustand for cursor, playing, speed and flipped only. Replay data is immutable and stays out of reactive state.
+- Vercel Functions run in Frankfurt (`vercel.json` `regions: ["fra1"]`). This is temporary: on 2026-12-02 TCGdex's US server for `api.tcgdex.net` (142.44.242.175) served an expired certificate, and the default US East region resolves to it. Frankfurt resolves to TCGdex's EU server. The Neon database is in Singapore (`ap-southeast-1`); `sin1` would co-locate with it and also reaches a working TCGdex server. Revisit once TCGdex fixes the US certificate.
 - Pasted battle logs are stored on the server (Neon) under a short link, so a replay has an address that can be reloaded and shared. The home page should keep saying so. Card names and deck refs also go to `/api/card-images`.
 
 ## Replay UI
