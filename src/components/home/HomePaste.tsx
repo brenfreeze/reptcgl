@@ -1,9 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { SAMPLE_LOG } from "@/lib/samples";
-import { usePlayback } from "@/stores/playback";
+import { useOpenLog } from "@/components/replay/hooks";
 
 const STEPS = [
   <>
@@ -18,15 +17,13 @@ const STEPS = [
 ];
 
 export function HomePaste() {
-  const router = useRouter();
-  const load = usePlayback((s) => s.load);
+  const open = useOpenLog();
   const [text, setText] = useState("");
   const [error, setError] = useState("");
 
   const run = (log: string, isSample: boolean) => {
-    const err = load(log, { isSample });
-    setError(err ?? "");
-    if (!err) router.push("/replay");
+    // Shows the replay at once; it's stored and its address becomes /r/<id> a moment later.
+    setError(open(log, { isSample }) ?? "");
   };
 
   return (
@@ -63,6 +60,9 @@ export function HomePaste() {
           Load sample
         </button>
       </div>
+      <p className="text-muted text-xs">
+        Each replay is stored on reptcgl&apos;s server so it gets its own link you can share.
+      </p>
       {error ? (
         <p role="alert" className="text-dmg text-sm">
           {error}

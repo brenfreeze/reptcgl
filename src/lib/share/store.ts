@@ -28,17 +28,36 @@ function db(): NeonQueryFunction<false, false> | null {
   return client;
 }
 
-export const hasShareStore = () => !!process.env.DATABASE_URL;
+/**
+ * e2e only: `SHARE_STORE=memory` keeps shares in this server process instead of Neon, so tests
+ * exercise the real paste → store → /r/<id> flow without touching the database. Never set it in
+ * a deployment: rows vanish on restart.
+ */
+type MemoryRows = Map<string, { hash: string; payload: string }>;
+// On globalThis: the API route and the /r/ page are separate bundles, each with its own copy of
+// this module, but they run in one server process.
+const g = globalThis as { __reptcglShares?: MemoryRows };
+const memory: MemoryRows | null =
+  process.env.SHARE_STORE === "memory" ? (g.__reptcglShares ??= new Map()) : null;
+
+export const hasShareStore = () => !!memory || !!process.env.DATABASE_URL;
 
 /**
  * Store a log and return its id. The same log always gets the same id (dedupe on its hash).
  * Throws when there is no database or the insert fails.
  */
 export async function createShare(text: string, players: [string, string]): Promise<string> {
-  const sql = db();
-  if (!sql) throw new Error("no share store");
   const hash = await logHash(text);
   const payload = await encodeLog(text);
+  if (memory) {
+    for (const [id, row] of memory) if (row.hash === hash) return id;
+    const id = newShareId();
+    memory.set(id, { hash, payload });
+    void players;
+    return id;
+  }
+  const sql = db();
+  if (!sql) throw new Error("no share store");
   for (let attempt = 0; attempt < 3; attempt++) {
     const id = newShareId();
     try {
@@ -64,6 +83,10 @@ export async function createShare(text: string, players: [string, string]): Prom
  */
 export async function readShare(id: string): Promise<string | null> {
   if (!SHARE_ID.test(id)) return null;
+  if (memory) {
+    const row = memory.get(id);
+    return row ? await decodeLog(row.payload) : null;
+  }
   const sql = db();
   if (!sql) return null;
   const rows = (await sql.query("SELECT payload FROM shares WHERE id = $1", [id])) as {

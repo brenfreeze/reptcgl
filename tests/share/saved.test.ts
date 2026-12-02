@@ -1,8 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
-  isSavedText,
+  isSaved,
   listSaved,
-  logId,
   MAX_SAVED,
   removeSaved,
   SAVED_KEY,
@@ -30,41 +29,54 @@ beforeEach(() => {
   (globalThis as { localStorage?: unknown }).localStorage = store;
 });
 
-const meta = { players: ["Alice", "Bob"] as [string, string], winner: "Alice" };
+const entry = (id: string) => ({
+  id,
+  players: ["Alice", "Bob"] as [string, string],
+  winner: "Alice",
+});
 
-describe("saved replays (localStorage)", () => {
-  it("saves newest first and dedupes the same log", () => {
-    expect(saveReplay("log A", meta, 1)).toBe(true);
-    expect(saveReplay("log B", meta, 2)).toBe(true);
-    expect(saveReplay("log A", meta, 3)).toBe(true);
-    expect(listSaved().map((r) => [r.text, r.savedAt])).toEqual([
-      ["log A", 3],
-      ["log B", 2],
+describe("saved replays (links, in localStorage)", () => {
+  it("saves links newest first, no log text, and dedupes the same replay", () => {
+    expect(saveReplay(entry("AAAAaaaa"), 1)).toBe(true);
+    expect(saveReplay(entry("BBBBbbbb"), 2)).toBe(true);
+    expect(saveReplay(entry("AAAAaaaa"), 3)).toBe(true);
+    expect(listSaved().map((r) => [r.id, r.savedAt])).toEqual([
+      ["AAAAaaaa", 3],
+      ["BBBBbbbb", 2],
     ]);
-    expect(isSavedText("log B")).toBe(true);
-    expect(isSavedText("log C")).toBe(false);
+    expect(listSaved()[0]).not.toHaveProperty("text");
+    expect(isSaved("BBBBbbbb")).toBe(true);
+    expect(isSaved("CCCCcccc")).toBe(false);
+  });
+
+  it("still reads entries saved before links existed (they carry the log)", () => {
+    const legacy = { id: "1a2b3c4d", players: ["A", "B"], winner: null, savedAt: 5, text: "log" };
+    store.m.set(SAVED_KEY, JSON.stringify([legacy]));
+    expect(listSaved()).toEqual([legacy]);
+    saveReplay(entry("AAAAaaaa"), 6);
+    expect(listSaved().map((r) => r.id)).toEqual(["AAAAaaaa", "1a2b3c4d"]);
   });
 
   it("removes by id and notifies subscribers", () => {
     let calls = 0;
     const off = subscribeSaved(() => calls++);
-    saveReplay("log A", meta);
-    removeSaved(logId("log A"));
+    saveReplay(entry("AAAAaaaa"));
+    removeSaved("AAAAaaaa");
     off();
-    saveReplay("log B", meta);
+    saveReplay(entry("BBBBbbbb"));
     expect(calls).toBe(2);
-    expect(listSaved().map((r) => r.text)).toEqual(["log B"]);
+    expect(listSaved().map((r) => r.id)).toEqual(["BBBBbbbb"]);
   });
 
   it("returns the same array while nothing changed (useSyncExternalStore)", () => {
-    saveReplay("log A", meta);
+    saveReplay(entry("AAAAaaaa"));
     expect(listSaved()).toBe(listSaved());
   });
 
   it("keeps at most MAX_SAVED", () => {
-    for (let i = 0; i < MAX_SAVED + 5; i++) saveReplay(`log ${i}`, meta, i);
+    for (let i = 0; i < MAX_SAVED + 5; i++) saveReplay(entry(`id${String(i).padStart(6, "0")}`), i);
     expect(listSaved()).toHaveLength(MAX_SAVED);
-    expect(listSaved()[0]!.text).toBe(`log ${MAX_SAVED + 4}`);
+    expect(listSaved()[0]!.id).toBe(`id${String(MAX_SAVED + 4).padStart(6, "0")}`);
   });
 
   it("survives bad data, a full quota and missing storage", () => {
@@ -73,7 +85,7 @@ describe("saved replays (localStorage)", () => {
     store.m.set(SAVED_KEY, JSON.stringify([{ nope: 1 }, null]));
     expect(listSaved()).toEqual([]);
     store.full = true;
-    expect(saveReplay("log A", meta)).toBe(false);
+    expect(saveReplay(entry("AAAAaaaa"))).toBe(false);
     Object.defineProperty(globalThis, "localStorage", {
       configurable: true,
       get() {
@@ -81,7 +93,7 @@ describe("saved replays (localStorage)", () => {
       },
     });
     expect(listSaved()).toEqual([]);
-    expect(saveReplay("log A", meta)).toBe(false);
+    expect(saveReplay(entry("AAAAaaaa"))).toBe(false);
     Object.defineProperty(globalThis, "localStorage", {
       configurable: true,
       value: store,

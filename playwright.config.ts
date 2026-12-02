@@ -28,9 +28,9 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,
-    // No database in e2e, even when .env.local has one: tests stay hermetic (no rows written,
-    // no migrations) and Share exercises its #log= fallback. An empty value isn't overridden by
-    // .env.local (Next and `node --env-file` only fill unset variables).
-    env: { DATABASE_URL: "" },
+    // No Neon in e2e, even when .env.local has one: an empty value isn't overridden by .env.local
+    // (Next and `node --env-file` only fill unset variables), so no rows are written and
+    // migrations skip. Shares live in the server's memory instead (src/lib/share/store.ts).
+    env: { DATABASE_URL: "", SHARE_STORE: "memory" },
   },
 });

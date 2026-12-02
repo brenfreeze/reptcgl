@@ -11,6 +11,8 @@ import { CardPreviewProvider } from "./CardPreview";
 import {
   type SharedInit,
   useGlobalPaste,
+  useOpenLog,
+  useReplayAddress,
   usePlaybackTimer,
   useReplayKeyboard,
   useShareLink,
@@ -61,7 +63,9 @@ export function ReplayApp({ shared }: { shared?: SharedInit } = {}) {
 
   usePlaybackTimer();
   useReplayKeyboard();
-  useGlobalPaste();
+  const openLog = useOpenLog();
+  useGlobalPaste(openLog);
+  useReplayAddress();
   // Opens a #log= share link; with nothing loaded and no link, the paste dialog.
   useShareLink(shared);
 

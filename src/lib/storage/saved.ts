@@ -1,35 +1,26 @@
-// Saved replays, kept in this browser's localStorage (a stand-in until the IndexedDB store of
-// PRD §5). Only the raw log text is stored; opening one re-parses it. Every storage access is
+// Saved replays: links to stored replays (/r/<id>), kept in this browser's localStorage. The log
+// itself lives on the server; a saved entry is just its id and a label. Every storage access is
 // wrapped: private windows and blocked site data make localStorage throw or come back empty.
 
 export interface SavedReplay {
-  /** Hash of the log text: saving the same log twice keeps one entry. */
+  /** The stored replay's id (/r/<id>). Entries saved before links existed use a hash of `text`. */
   id: string;
   players: [string, string];
   winner: string | null;
   savedAt: number;
-  text: string;
+  /** Only in entries saved before links existed: the log itself, opened locally. */
+  text?: string;
 }
 
 export const SAVED_KEY = "reptcgl:saved";
 export const MAX_SAVED = 50;
 
-/** FNV-1a, 32-bit, as 8 hex chars. Enough to dedupe a person's own saves. */
-export function logId(text: string): string {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < text.length; i++) {
-    h ^= text.charCodeAt(i);
-    h = Math.imul(h, 0x01000193);
-  }
-  return (h >>> 0).toString(16).padStart(8, "0");
-}
-
-const isSaved = (x: unknown): x is SavedReplay => {
+const isEntry = (x: unknown): x is SavedReplay => {
   const r = x as SavedReplay;
   return (
     !!r &&
     typeof r.id === "string" &&
-    typeof r.text === "string" &&
+    (r.text === undefined || typeof r.text === "string") &&
     typeof r.savedAt === "number" &&
     Array.isArray(r.players) &&
     r.players.length === 2
@@ -52,7 +43,7 @@ export function listSaved(): SavedReplay[] {
   lastRaw = raw;
   try {
     const parsed: unknown = raw ? JSON.parse(raw) : [];
-    lastList = Array.isArray(parsed) ? parsed.filter(isSaved) : [];
+    lastList = Array.isArray(parsed) ? parsed.filter(isEntry) : [];
   } catch {
     lastList = [];
   }
@@ -83,22 +74,24 @@ function write(list: SavedReplay[]): boolean {
   return true;
 }
 
-/** Save (or re-save to the top) a log. False if the browser refused to store it. */
+/** Save (or re-save to the top) a link to a stored replay. False if the browser refused. */
 export function saveReplay(
-  text: string,
-  meta: { players: [string, string]; winner: string | null },
+  entry: { id: string; players: [string, string]; winner: string | null },
   now = Date.now(),
 ): boolean {
-  const id = logId(text);
-  const rest = listSaved().filter((r) => r.id !== id);
-  return write([{ id, text, savedAt: now, ...meta }, ...rest].slice(0, MAX_SAVED));
+  const rest = listSaved().filter((r) => r.id !== entry.id);
+  return write(
+    [{ id: entry.id, players: entry.players, winner: entry.winner, savedAt: now }, ...rest].slice(
+      0,
+      MAX_SAVED,
+    ),
+  );
 }
 
 export function removeSaved(id: string): boolean {
   return write(listSaved().filter((r) => r.id !== id));
 }
 
-export function isSavedText(text: string): boolean {
-  const id = logId(text);
+export function isSaved(id: string): boolean {
   return listSaved().some((r) => r.id === id);
 }

@@ -241,11 +241,10 @@ test("the battle log collapses to a strip with the current line, and expands aga
   // The board takes the room the log gave up.
   const wider = await page.getByTestId("rail").boundingBox();
   expect(wider!.width).toBeGreaterThanOrEqual(board!.width);
-  // Remembered across reloads (this browser only).
+  // Remembered across reloads (this browser only). The pasted log is stored and the address is
+  // its /r/<id>, so the reload brings the same game straight back.
+  await expect(page).toHaveURL(/\/r\/[0-9A-Za-z]{8}$/);
   await page.reload();
-  const dialog = page.getByRole("dialog", { name: "Paste a battle log" });
-  await dialog.getByRole("textbox", { name: "Battle log text" }).fill(REAL);
-  await dialog.getByRole("button", { name: "Replay log" }).click();
   await expect(page.getByTestId("log-mini")).toBeVisible();
   await page.getByRole("button", { name: /^Show battle log/ }).click();
   await expect(page.getByRole("region", { name: "Battle log" })).toBeVisible();

@@ -1,25 +1,32 @@
 "use client";
-// Replays saved in this browser (localStorage), newest first. Opening one re-parses its log.
-import { useRouter } from "next/navigation";
+// Replays saved in this browser (localStorage), newest first: links to their /r/<id> pages.
+// Entries saved before links existed carry the log itself and open it locally.
+import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
+import { useOpenLog } from "@/components/replay/hooks";
 import { listSaved, removeSaved, subscribeSaved, type SavedReplay } from "@/lib/storage/saved";
-import { usePlayback } from "@/stores/playback";
 
 const NONE: SavedReplay[] = [];
 const fmt = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
 
 export function SavedList() {
-  const router = useRouter();
-  const load = usePlayback((s) => s.load);
+  const openLog = useOpenLog();
   const saved = useSyncExternalStore(subscribeSaved, listSaved, () => NONE);
   const [error, setError] = useState("");
   if (saved.length === 0) return null;
 
-  const open = (r: SavedReplay) => {
-    const err = load(r.text);
-    setError(err ?? "");
-    if (!err) router.push("/replay");
-  };
+  const openLegacy = (text: string) => setError(openLog(text) ?? "");
+  const label = (r: SavedReplay) => (
+    <>
+      <span className="font-display text-[16px] font-semibold">
+        {r.players[0]} <span className="text-muted font-medium">vs</span> {r.players[1]}
+      </span>
+      <span className="text-muted block text-xs">
+        {r.winner ? `${r.winner} won · ` : ""}
+        saved {fmt.format(r.savedAt)}
+      </span>
+    </>
+  );
 
   return (
     <section className="grid gap-3" aria-labelledby="saved-h">
@@ -32,19 +39,19 @@ export function SavedList() {
       >
         {saved.map((r) => (
           <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
-            <button
-              type="button"
-              className="min-w-0 flex-1 cursor-pointer text-left"
-              onClick={() => open(r)}
-            >
-              <span className="font-display text-[16px] font-semibold">
-                {r.players[0]} <span className="text-muted font-medium">vs</span> {r.players[1]}
-              </span>
-              <span className="text-muted block text-xs">
-                {r.winner ? `${r.winner} won · ` : ""}
-                saved {fmt.format(r.savedAt)}
-              </span>
-            </button>
+            {r.text === undefined ? (
+              <Link href={`/r/${r.id}`} className="min-w-0 flex-1 text-left">
+                {label(r)}
+              </Link>
+            ) : (
+              <button
+                type="button"
+                className="min-w-0 flex-1 cursor-pointer text-left"
+                onClick={() => openLegacy(r.text!)}
+              >
+                {label(r)}
+              </button>
+            )}
             <button
               type="button"
               className="btn"

@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { SAMPLE_LOG } from "@/lib/samples";
 import { usePlayback } from "@/stores/playback";
+import { useOpenLog } from "./hooks";
 import { Sheet } from "./Sheet";
 import styles from "./Sheet.module.css";
 
 function PasteForm({ initialText, initialError }: { initialText: string; initialError: string }) {
-  const load = usePlayback((s) => s.load);
+  const open = useOpenLog();
   const closeSheet = usePlayback((s) => s.closeSheet);
   const [text, setText] = useState(initialText);
   const [error, setError] = useState(initialError);
@@ -15,7 +16,7 @@ function PasteForm({ initialText, initialError }: { initialText: string; initial
   return (
     <Sheet
       title="Paste a battle log"
-      subtitle="After a match in TCG Live, open the Battle Log, copy it, and paste the whole thing here, starting from Setup. You can also paste anywhere on this page."
+      subtitle="After a match in TCG Live, open the Battle Log, copy it, and paste the whole thing here, starting from Setup. You can also paste anywhere on this page. The replay is stored on reptcgl’s server so it gets its own link."
       onClose={closeSheet}
       footer={
         <>
@@ -28,7 +29,7 @@ function PasteForm({ initialText, initialError }: { initialText: string; initial
           <button
             type="button"
             className="btn"
-            onClick={() => setError(load(SAMPLE_LOG, { isSample: true }) ?? "")}
+            onClick={() => setError(open(SAMPLE_LOG, { isSample: true }) ?? "")}
           >
             Load sample
           </button>
@@ -38,7 +39,7 @@ function PasteForm({ initialText, initialError }: { initialText: string; initial
           <button
             type="button"
             className="btn btn-primary"
-            onClick={() => setError(load(text) ?? "")}
+            onClick={() => setError(open(text) ?? "")}
           >
             Replay log
           </button>

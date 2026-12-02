@@ -21,51 +21,18 @@ test("home page shows the three steps to get a log", async ({ page }) => {
   await expect(steps.nth(2)).toContainText("Paste it here");
 });
 
-test("save keeps the log in this browser and the home page reopens it", async ({ page }) => {
+const SHORT = /\/r\/[0-9A-Za-z]{8}$/;
+
+// The e2e server keeps shares in memory (SHARE_STORE=memory), so this is the real flow minus Neon.
+test("pasting a log stores it and moves to its own /r/<id> address", async ({ page, browser }) => {
   await load(page);
-  const save = page.getByRole("button", { name: "Save", exact: true });
-  await save.click();
-  const saved = page.getByRole("button", { name: "Saved", exact: true });
-  await expect(saved).toHaveAttribute("aria-pressed", "true");
-
-  await page.goto("/");
-  const list = page.getByTestId("saved-list");
-  await expect(list.getByRole("listitem")).toHaveCount(1);
-  await expect(list).toContainText("PedroMZFC vs brenfreeze");
-  await expect(list).toContainText("brenfreeze won");
-  await list
-    .getByRole("button", { name: /PedroMZFC vs brenfreeze/ })
-    .first()
-    .click();
-  await expect(page).toHaveURL(/\/replay$/);
-  await expect(page.getByRole("button", { name: "Saved", exact: true })).toBeVisible();
-
-  // Unsave from the header, then it's gone from home.
-  await page.getByRole("button", { name: "Saved", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Save", exact: true })).toBeVisible();
-  await page.goto("/");
-  await expect(page.getByTestId("saved-list")).toHaveCount(0);
-});
-
-// The e2e build has no database (Neon's variables can't be pulled locally), so Share falls back
-// to the long #log= link. The short /r/<id> path is covered by tests/share/api.test.ts.
-async function shareLink(page: Page): Promise<string> {
+  await expect(page).toHaveURL(SHORT);
+  const url = page.url();
+  // Share copies that same address.
   await page.getByRole("button", { name: "Share link" }).click();
-  const input = page.getByTestId("share-url"); // headless: clipboard blocked, shown to copy
-  await expect(input).toBeVisible();
-  return input.inputValue();
-}
+  await expect(page.getByTestId("share-url")).toHaveValue(url); // headless: clipboard blocked
 
-test("without the server, Share falls back to a link that carries the whole log", async ({
-  page,
-  browser,
-}) => {
-  await load(page);
-  const url = await shareLink(page);
-  expect(url).toMatch(/\/replay#log=v1\.[A-Za-z0-9_-]+$/);
-  expect(url.length).toBeLessThan(3000);
-
-  // A fresh browser context: nothing in memory or storage, only the link.
+  // Anyone with the link gets the game: a fresh browser, nothing in memory or storage.
   const ctx = await browser.newContext();
   const other = await ctx.newPage();
   await other.goto(url);
@@ -76,20 +43,104 @@ test("without the server, Share falls back to a link that carries the whole log"
   await ctx.close();
 });
 
+test("the same log always gets the same address", async ({ page }) => {
+  await load(page);
+  await expect(page).toHaveURL(SHORT);
+  const first = page.url();
+  await load(page);
+  await expect(page).toHaveURL(first);
+});
+
+test("save keeps the link in this browser and the home page opens it", async ({ page }) => {
+  await load(page);
+  await expect(page).toHaveURL(SHORT);
+  const url = page.url();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Saved", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  const stored = await page.evaluate(() => localStorage.getItem("reptcgl:saved") ?? "");
+  expect(stored).not.toContain("drew"); // a link and a label, not the log
+
+  await page.goto("/");
+  const list = page.getByTestId("saved-list");
+  await expect(list.getByRole("listitem")).toHaveCount(1);
+  await expect(list).toContainText("PedroMZFC vs brenfreeze");
+  await expect(list).toContainText("brenfreeze won");
+  await list.getByRole("link", { name: /PedroMZFC vs brenfreeze/ }).click();
+  await expect(page).toHaveURL(url);
+  await expect(page.getByRole("button", { name: "Saved", exact: true })).toBeVisible();
+
+  // Unsave from the header, then it's gone from home.
+  await page.getByRole("button", { name: "Saved", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Save", exact: true })).toBeVisible();
+  await page.goto("/");
+  await expect(page.getByTestId("saved-list")).toHaveCount(0);
+});
+
+test("the sample isn't stored until it's shared", async ({ page }) => {
+  await page.goto("/replay");
+  await page
+    .getByRole("dialog", { name: "Paste a battle log" })
+    .getByRole("button", { name: "Load sample" })
+    .click();
+  await expect(page.getByRole("region", { name: "Battle log" })).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(page).toHaveURL(/\/replay$/);
+  await page.getByRole("button", { name: "Share link" }).click();
+  await expect(page.getByTestId("share-url")).toHaveValue(SHORT);
+  await expect(page).toHaveURL(SHORT);
+});
+
+test("when the server can't store it: a local replay, a long link, and Save says so", async ({
+  page,
+  browser,
+}) => {
+  await page.route("**/api/share", (route) => route.fulfill({ status: 503, body: "{}" }));
+  await load(page);
+  await page.waitForTimeout(500);
+  await expect(page).toHaveURL(/\/replay$/);
+
+  await page.getByRole("button", { name: "Share link" }).click();
+  const url = await page.getByTestId("share-url").inputValue();
+  expect(url).toMatch(/\/replay#log=v1\.[A-Za-z0-9_-]+$/);
+  expect(url.length).toBeLessThan(3000);
+
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(
+    page.getByRole("alert").filter({ hasText: "Couldn't reach the server" }),
+  ).toBeVisible();
+
+  // The long link still opens the game anywhere.
+  const ctx = await browser.newContext();
+  const other = await ctx.newPage();
+  await other.goto(url);
+  await expect(other.getByRole("region", { name: "Battle log" })).toBeVisible();
+  await other.keyboard.press("End");
+  await expect(other.getByTestId("winner")).toHaveText("brenfreeze wins");
+  await ctx.close();
+});
+
 test("with clipboard access the link is copied", async ({ browser, baseURL }) => {
   const ctx = await browser.newContext({ permissions: ["clipboard-read", "clipboard-write"] });
   const page = await ctx.newPage();
   await load(page);
+  await expect(page).toHaveURL(SHORT);
   await page.getByRole("button", { name: "Share link" }).click();
-  await expect(page.getByRole("status").filter({ hasText: /link copied/i })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Link copied" })).toBeVisible();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
-  expect(copied.startsWith(`${baseURL}/`)).toBe(true);
+  expect(copied).toBe(page.url());
+  expect(copied.startsWith(`${baseURL}/r/`)).toBe(true);
   await ctx.close();
 });
 
-test("loading another log takes the address bar back to /replay", async ({ page }) => {
+test("loading another log moves the address bar to that game", async ({ page }) => {
+  await page.route("**/api/share", (route) => route.fulfill({ status: 503, body: "{}" }));
   await load(page);
-  const url = await shareLink(page);
+  await page.getByRole("button", { name: "Share link" }).click();
+  const url = await page.getByTestId("share-url").inputValue();
+  await page.unroute("**/api/share");
   await page.goto(url);
   await expect(page.getByRole("region", { name: "Battle log" })).toBeVisible();
   await expect(page).toHaveURL(/#log=/);

@@ -151,7 +151,8 @@ test("home to replay", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("textbox", { name: "Battle log text" }).fill(SAMPLE);
   await page.getByRole("button", { name: "Replay log" }).click();
-  await expect(page).toHaveURL(/\/replay$/);
+  // Shown at once on /replay, then stored: the address becomes the replay's own /r/<id>.
+  await expect(page).toHaveURL(/\/r\/[0-9A-Za-z]{8}$/);
   await expect(page.getByTestId("rail")).toBeVisible();
 });
 

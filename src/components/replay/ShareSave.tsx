@@ -1,45 +1,70 @@
 "use client";
-// Header actions for the loaded log: save it in this browser, or copy a share link (a short
-// /r/<id> link stored in the database, or the long #log= link when the server can't be reached).
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+// Header actions for the loaded log. Pasted logs are stored on the server as they open
+// (useOpenLog), so Share just copies /r/<id> and Save keeps that link in this browser. A log with
+// no stored copy yet (the sample, or opened while offline) gets one first; if the server still
+// can't be reached, Share falls back to the long #log= link and Save says it can't.
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { createShareId } from "@/lib/share/client";
 import { encodeLog, SHARE_PARAM } from "@/lib/share/link";
-import { listSaved, logId, removeSaved, saveReplay, subscribeSaved } from "@/lib/storage/saved";
+import { isSaved, listSaved, removeSaved, saveReplay, subscribeSaved } from "@/lib/storage/saved";
 import { usePlayback } from "@/stores/playback";
 import s from "./ReplayApp.module.css";
 
 const NONE: never[] = [];
 
+/** The loaded log's stored id, creating the stored copy if it has none yet. Null if offline. */
+async function ensureShareId(): Promise<string | null> {
+  const src = usePlayback.getState().source;
+  if (!src) return null;
+  if (src.shareId) return src.shareId;
+  const id = await createShareId(src.text);
+  if (id) usePlayback.getState().setShareId(src.text, id);
+  return id;
+}
+
 export function SaveButton() {
   const replay = usePlayback((st) => st.replay);
-  const text = usePlayback((st) => st.source?.text ?? "");
-  const id = useMemo(() => logId(text), [text]);
+  const shareId = usePlayback((st) => st.source?.shareId ?? null);
   const saved = useSyncExternalStore(subscribeSaved, listSaved, () => NONE);
-  const isSaved = saved.some((r) => r.id === id);
-  const [failed, setFailed] = useState(false);
+  const isOn = !!shareId && saved.some((r) => r.id === shareId);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   if (!replay) return null;
 
-  const toggle = () => {
-    if (isSaved) {
-      removeSaved(id);
+  const toggle = async () => {
+    setError("");
+    if (isOn && shareId) {
+      removeSaved(shareId);
       return;
     }
-    const last = replay.steps.at(-1)?.state.winner ?? null;
-    setFailed(!saveReplay(text, { players: replay.players, winner: last }));
+    setBusy(true);
+    const id = await ensureShareId();
+    setBusy(false);
+    if (!id) {
+      setError("Couldn't reach the server to save this replay. Try again in a moment.");
+      return;
+    }
+    if (isSaved(id)) return;
+    const winner = replay.steps.at(-1)?.state.winner ?? null;
+    if (!saveReplay({ id, players: replay.players, winner })) {
+      setError("This browser won't store it (private window or storage full).");
+    }
   };
   return (
     <>
       <button
         type="button"
         className="btn"
-        aria-pressed={isSaved}
-        title={isSaved ? "Saved in this browser. Click to remove it." : "Save in this browser"}
-        onClick={toggle}
+        aria-pressed={isOn}
+        disabled={busy}
+        title={isOn ? "Saved in this browser. Click to remove it." : "Save a link to this replay"}
+        onClick={() => void toggle()}
       >
-        {isSaved ? "Saved" : "Save"}
+        {isOn ? "Saved" : "Save"}
       </button>
-      {failed ? (
+      {error ? (
         <span role="alert" className={s.note}>
-          This browser won&apos;t store it (private window or storage full).
+          {error}
         </span>
       ) : null}
     </>
@@ -49,30 +74,6 @@ export function SaveButton() {
 type ShareState = { forText: string } & (
   { kind: "idle" | "working" } | { kind: "copied" | "manual"; url: string; short: boolean }
 );
-
-/**
- * A short link (`/r/<id>`, the log stored on the server) when the share API answers; otherwise
- * the long no-server link with the whole log in the fragment (`/replay#log=…`).
- */
-async function makeLink(text: string): Promise<{ url: string; short: boolean }> {
-  const payload = await encodeLog(text);
-  try {
-    const res = await fetch("/api/share", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ payload }),
-    });
-    if (res.ok) {
-      const { id } = (await res.json()) as { id?: unknown };
-      if (typeof id === "string" && /^[0-9A-Za-z]{8}$/.test(id)) {
-        return { url: `${window.location.origin}/r/${id}`, short: true };
-      }
-    }
-  } catch {
-    // offline or the API is down: fall through to the long link
-  }
-  return { url: `${window.location.origin}/replay#${SHARE_PARAM}=${payload}`, short: false };
-}
 
 export function ShareButton() {
   const text = usePlayback((st) => st.source?.text ?? "");
@@ -89,7 +90,11 @@ export function ShareButton() {
   const share = async () => {
     const forText = text;
     setState({ forText, kind: "working" });
-    const { url, short } = await makeLink(forText);
+    const id = await ensureShareId();
+    const short = !!id;
+    const url = id
+      ? `${window.location.origin}/r/${id}`
+      : `${window.location.origin}/replay#${SHARE_PARAM}=${await encodeLog(forText)}`;
     try {
       await navigator.clipboard.writeText(url);
       setState({ forText, kind: "copied", url, short });
@@ -106,15 +111,15 @@ export function ShareButton() {
         className="btn"
         disabled={state.kind === "working"}
         onClick={() => void share()}
-        title="Copy a link to this replay. Short links store the log on reptcgl's server."
+        title="Copy the link to this replay"
       >
-        {state.kind === "working" ? "Sharing…" : "Share link"}
+        {state.kind === "working" ? "Copying…" : "Share link"}
       </button>
       <span role="status" className={s.note}>
         {state.kind === "copied"
           ? state.short
-            ? "Short link copied"
-            : "Link copied (long: the server couldn\u2019t be reached)"
+            ? "Link copied"
+            : "Link copied (long: the server couldn’t be reached)"
           : ""}
       </span>
       {state.kind === "manual" ? (

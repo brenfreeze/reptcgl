@@ -14,9 +14,26 @@ export type Sheet =
   | { kind: "report" }
   | { kind: "stats" };
 
+export interface Source {
+  text: string;
+  isSample: boolean;
+  shareId: string | null;
+  hashLink: boolean;
+}
+
+export interface LoadOptions {
+  isSample?: boolean;
+  shareId?: string | null;
+  hashLink?: boolean;
+}
+
 export interface PlaybackState {
   replay: Replay | null;
-  source: { text: string; isSample: boolean } | null;
+  /**
+   * Where the loaded log came from. `shareId`: its stored copy (`/r/<id>`), once the server has
+   * one. `hashLink`: opened from a long `#log=` link (the address bar keeps that link).
+   */
+  source: Source | null;
   cursor: number;
   playing: boolean;
   speed: Speed;
@@ -24,7 +41,9 @@ export interface PlaybackState {
   sheet: Sheet | null;
 
   /** Parse and load a log. Returns an error message, or null on success. */
-  load: (text: string, opts?: { isSample?: boolean }) => string | null;
+  load: (text: string, opts?: LoadOptions) => string | null;
+  /** Record the stored copy's id for the loaded log (ignored if another log is loaded by now). */
+  setShareId: (text: string, id: string) => void;
   /** User seek: clamps and pauses playback. */
   seek: (index: number) => void;
   stepBy: (delta: number) => void;
@@ -63,7 +82,12 @@ export const usePlayback = create<PlaybackState>()((set, get) => ({
     if (isParseError(result)) return result.error;
     set({
       replay: result,
-      source: { text, isSample: !!opts?.isSample },
+      source: {
+        text,
+        isSample: !!opts?.isSample,
+        shareId: opts?.shareId ?? null,
+        hashLink: !!opts?.hashLink,
+      },
       cursor: initialCursor(result),
       playing: false,
       flipped: false,
@@ -71,6 +95,12 @@ export const usePlayback = create<PlaybackState>()((set, get) => ({
     });
     return null;
   },
+  setShareId: (text, id) =>
+    set((s) =>
+      s.source && s.source.text === text && s.source.shareId !== id
+        ? { source: { ...s.source, shareId: id, hashLink: false } }
+        : {},
+    ),
   seek: (index) => set((s) => ({ cursor: clamp(s.replay, index), playing: false })),
   stepBy: (delta) => get().seek(get().cursor + delta),
   turnBy: (delta) => {
