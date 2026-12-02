@@ -23,6 +23,7 @@ pnpm test tests/replay/foo.test.ts   # single file
 pnpm test -t "pattern name"          # single test by name
 pnpm e2e                 # Playwright against a production build on :3100 (safe while `pnpm dev` runs)
 pnpm e2e --project=mobile            # 390px viewport only (projects: desktop, mobile)
+pnpm db:migrate          # apply db/migrations/*.sql to DATABASE_URL (skips when unset; runs before `next build`)
 ```
 
 ## Architecture
@@ -63,9 +64,13 @@ Planned layout (PRD §5):
   - Hypergeometric odds that a hidden copy is in the unnamed part of the hand.
   - Pure counting, no AI. An archetype or decklist guess would be a separate, opt-in step that sends card names only.
 - `src/lib/storage/`: saved replays. For now `saved.ts` keeps them in localStorage (`reptcgl:saved`, newest first, max 50, deduped by an FNV-1a hash of the text). It stores only the raw text and re-parses on open; the planned IndexedDB store (PRD §5) replaces it later. The header's Save button toggles it and the home page lists them. Wrap all storage access in try/catch.
-- `src/lib/share/link.ts`: share links without a database. The whole log goes in the URL fragment: `/replay#log=v1.<base64url(deflate-raw(text))>`, compressed with the browser's `CompressionStream` (no dependency). A real game comes to about 2.4–2.8K characters. The fragment is never sent to the server, so the log still only leaves the browser when someone shares the link. Encrypting it would add nothing, because the key would travel in the same link. `decodeLog` never throws and refuses anything that inflates past 512 KB. `useShareLink` (`hooks.ts`) opens a link on load or hash change, and drops the fragment when another log is loaded.
+- Share links (`src/lib/share/`):
+  - **Short links (default):** `POST /api/share` takes `{ payload }`, parses it to check it's a battle log, and stores it in Neon Postgres (`store.ts`, table `shares` in `db/migrations/001_shares.sql`). It returns an 8-character id, and the same log always gets the same id (deduped on a SHA-256 of the text). `/r/[id]` reads the row in a `"use cache"` function (cached for good when found, minutes when missing; database errors throw so they're never cached) and renders `ReplayApp` with `shared`. The route emits `share.created` and `share.duration_ms` metrics (`@vercel/functions`).
+  - **Long links (fallback):** when the API can't be reached (no `DATABASE_URL`, offline), Share falls back to `/replay#log=v1.<base64url(deflate-raw(text))>`, with the whole log in the fragment (`link.ts`, about 2.5K characters for a real game). The fragment never reaches the server. `decodeLog` never throws and refuses anything that inflates past 512 KB. Stored rows use the same payload format.
+  - **Opening links:** `useShareLink` (`hooks.ts`) opens a short-link log or a `#log=` link. Loading any other log puts the address bar back to `/replay`.
+  - **Database access:** the Neon integration is connected to Development too, with its variables non-sensitive. So `vercel env pull .env.local --yes` gives local dev a working `DATABASE_URL`, and `pnpm db:migrate` applies migrations from it. On Vercel, `pnpm build` runs `db:migrate` first. e2e runs with `DATABASE_URL=""` (`playwright.config.ts`), so it never writes rows and Share falls back to long links.
 - `src/stores/playback.ts`: Zustand for cursor, playing, speed and flipped only. Replay data is immutable and stays out of reactive state.
-- Battle logs never leave the browser, except inside a share link the person copies themselves. Only card names and deck refs go to `/api/card-images`.
+- Battle logs never leave the browser unless the person clicks Share: then the log is stored on the server under a short link (or, as a fallback, carried in the link itself). Only card names and deck refs go to `/api/card-images`.
 
 ## Replay UI
 

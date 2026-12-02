@@ -119,3 +119,12 @@
   font: 500 12.5px var(--font-sans);
   color: var(--muted);
 }
+.shareUrl {
+  width: min(320px, 70vw);
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--fg);
+  font: 12px var(--font-mono);
+}

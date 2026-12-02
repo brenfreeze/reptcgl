@@ -40,8 +40,8 @@ The shell (`ReplayApp.tsx`) owns the page grid, the header, and the keyboard, pl
 
 | Element | Selector |
 |---|---|
-| Header buttons | buttons named `Paste a log`, `Flip board`; `Parser report` (only when unknown lines > 0, name includes the count); with a replay loaded, `Save` (toggle, `aria-pressed`, reads `Saved` once saved; an `alert` if the browser refuses to store it) and `Share link` (puts the link in the address bar and copies it; result in a `role="status"` note) |
-| Share link | `/replay#log=v1.…` opens that log with no paste dialog; a damaged link opens the paste dialog with an alert containing `share link is damaged`; loading another log removes the fragment |
+| Header buttons | buttons named `Paste a log`, `Flip board`; `Parser report` (only when unknown lines > 0, name includes the count); with a replay loaded, `Save` (toggle, `aria-pressed`, reads `Saved` once saved; an `alert` if the browser refuses to store it) and `Share link` (asks `POST /api/share` for a short `/r/{id}` link, falling back to the long `/replay#log=` link; copies it and reports in a `role="status"` note, or shows it in an input `data-testid="share-url"` named `Share link` when the clipboard is blocked) |
+| Share links | `/r/{id}` and `/replay#log=v1.…` open that log with no paste dialog; an unknown `/r/{id}` opens the paste dialog with an alert containing `doesn't exist`, a damaged `#log=` link one containing `share link is damaged`; loading another log puts the address bar back to `/replay` |
 | Home page | `role="list"` named `How to get a battle log` with 3 steps (Hide IDs off, Export, paste); `data-testid="saved-list"` (only when something is saved) with one `<li>` per saved replay: a button named `{p1} vs {p2}…` that opens it and a `Delete {p1} vs {p2}` button |
 | Each player side | `<section aria-label="{player}">` |
 | Side discard button | button named `Discard {n}` inside the side; `Lost Zone {n}` only when n > 0 |

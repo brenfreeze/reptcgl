@@ -1,8 +1,8 @@
 "use client";
-// Header actions for the loaded log: save it in this browser, or copy a share link that carries
-// the whole log in the URL fragment (no server, no database).
+// Header actions for the loaded log: save it in this browser, or copy a share link (a short
+// /r/<id> link stored in the database, or the long #log= link when the server can't be reached).
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { shareUrl } from "@/lib/share/link";
+import { encodeLog, SHARE_PARAM } from "@/lib/share/link";
 import { listSaved, logId, removeSaved, saveReplay, subscribeSaved } from "@/lib/storage/saved";
 import { usePlayback } from "@/stores/playback";
 import s from "./ReplayApp.module.css";
@@ -46,27 +46,56 @@ export function SaveButton() {
   );
 }
 
-type ShareState = { kind: "idle" } | { kind: "copied" | "inBar"; length: number };
+type ShareState = { forText: string } & (
+  { kind: "idle" | "working" } | { kind: "copied" | "manual"; url: string; short: boolean }
+);
+
+/**
+ * A short link (`/r/<id>`, the log stored on the server) when the share API answers; otherwise
+ * the long no-server link with the whole log in the fragment (`/replay#log=…`).
+ */
+async function makeLink(text: string): Promise<{ url: string; short: boolean }> {
+  const payload = await encodeLog(text);
+  try {
+    const res = await fetch("/api/share", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ payload }),
+    });
+    if (res.ok) {
+      const { id } = (await res.json()) as { id?: unknown };
+      if (typeof id === "string" && /^[0-9A-Za-z]{8}$/.test(id)) {
+        return { url: `${window.location.origin}/r/${id}`, short: true };
+      }
+    }
+  } catch {
+    // offline or the API is down: fall through to the long link
+  }
+  return { url: `${window.location.origin}/replay#${SHARE_PARAM}=${payload}`, short: false };
+}
 
 export function ShareButton() {
   const text = usePlayback((st) => st.source?.text ?? "");
-  const [state, setState] = useState<ShareState>({ kind: "idle" });
+  const [saved, setState] = useState<ShareState>({ forText: "", kind: "idle" });
+  // A result belongs to the log it was made for: loading another log resets it.
+  const state: ShareState = saved.forText === text ? saved : { forText: text, kind: "idle" };
 
   useEffect(() => {
-    if (state.kind === "idle") return;
-    const t = setTimeout(() => setState({ kind: "idle" }), 4000);
+    if (saved.kind !== "copied") return;
+    const t = setTimeout(() => setState({ forText: saved.forText, kind: "idle" }), 5000);
     return () => clearTimeout(t);
-  }, [state]);
+  }, [saved]);
 
   const share = async () => {
-    const url = await shareUrl(window.location.origin, text);
-    // The address bar becomes the link too, so it can be copied by hand if the clipboard is blocked.
-    history.replaceState(history.state, "", url);
+    const forText = text;
+    setState({ forText, kind: "working" });
+    const { url, short } = await makeLink(forText);
     try {
       await navigator.clipboard.writeText(url);
-      setState({ kind: "copied", length: url.length });
+      setState({ forText, kind: "copied", url, short });
     } catch {
-      setState({ kind: "inBar", length: url.length });
+      // Clipboard blocked: show the link to copy by hand.
+      setState({ forText, kind: "manual", url, short });
     }
   };
 
@@ -75,18 +104,30 @@ export function ShareButton() {
       <button
         type="button"
         className="btn"
+        disabled={state.kind === "working"}
         onClick={() => void share()}
-        title="Copy a link with the whole log inside it"
+        title="Copy a link to this replay. Short links store the log on reptcgl's server."
       >
-        Share link
+        {state.kind === "working" ? "Sharing…" : "Share link"}
       </button>
       <span role="status" className={s.note}>
         {state.kind === "copied"
-          ? `Link copied (${state.length.toLocaleString()} characters)`
-          : state.kind === "inBar"
-            ? "Copy the link from the address bar"
-            : ""}
+          ? state.short
+            ? "Short link copied"
+            : "Link copied (long: the server couldn\u2019t be reached)"
+          : ""}
       </span>
+      {state.kind === "manual" ? (
+        <input
+          className={s.shareUrl}
+          data-testid="share-url"
+          aria-label="Share link"
+          readOnly
+          value={state.url}
+          onFocus={(e) => e.currentTarget.select()}
+          autoFocus
+        />
+      ) : null}
     </>
   );
 }

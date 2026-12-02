@@ -87,16 +87,34 @@ export function useGlobalPaste() {
   }, []);
 }
 
+/** A replay opened from a short link (`/r/<id>`): its log, or a miss. */
+export type SharedInit = { id: string; text: string } | { id: string; missing: true };
+
 /**
- * Share links: on load (and when the hash changes), a `#log=…` fragment is decoded and loaded.
- * With no replay and no link, the paste dialog opens. Loading any other log drops the fragment,
- * so the address bar never points at a different game than the one on screen.
+ * Share links. A short link (`/r/<id>`) arrives with its log from the server; a `#log=…` link is
+ * decoded here, on load and when the hash changes. With neither and nothing loaded, the paste
+ * dialog opens. Loading any other log takes the address bar back to `/replay`, so it never points
+ * at a different game than the one on screen.
  */
-export function useShareLink() {
+export function useShareLink(initial?: SharedInit) {
   useEffect(() => {
     let alive = true;
     let shared: string | null = null;
+    const show = (text: string) => {
+      shared = text;
+      const err = usePlayback.getState().load(text);
+      if (err) usePlayback.getState().openSheet({ kind: "paste", text, error: err });
+    };
     const open = async () => {
+      if (initial) {
+        if ("text" in initial) show(initial.text);
+        else
+          usePlayback.getState().openSheet({
+            kind: "paste",
+            error: "This replay link doesn't exist (or was mistyped). Paste the log instead.",
+          });
+        return;
+      }
       const payload = payloadFromHash(window.location.hash);
       const st = usePlayback.getState();
       if (!payload) {
@@ -113,24 +131,29 @@ export function useShareLink() {
         });
         return;
       }
-      shared = text;
-      const err = usePlayback.getState().load(text);
-      if (err) usePlayback.getState().openSheet({ kind: "paste", text, error: err });
+      show(text);
     };
     void open();
     const unsub = usePlayback.subscribe((s, prev) => {
       if (s.source === prev.source || !s.source || s.source.text === shared) return;
-      if (payloadFromHash(window.location.hash)) {
+      const { pathname, search, hash } = window.location;
+      if (pathname.startsWith("/r/") || payloadFromHash(hash)) {
         shared = null;
-        history.replaceState(history.state, "", window.location.pathname + window.location.search);
+        history.replaceState(
+          history.state,
+          "",
+          pathname.startsWith("/r/") ? "/replay" : pathname + search,
+        );
       }
     });
-    const onHash = () => void open();
+    const onHash = () => {
+      if (!initial) void open();
+    };
     window.addEventListener("hashchange", onHash);
     return () => {
       alive = false;
       unsub();
       window.removeEventListener("hashchange", onHash);
     };
-  }, []);
+  }, [initial]);
 }

@@ -8,7 +8,13 @@ import { usePlayback } from "@/stores/playback";
 import { BattleLog } from "./BattleLog";
 import { Board } from "./Board";
 import { CardPreviewProvider } from "./CardPreview";
-import { useGlobalPaste, usePlaybackTimer, useReplayKeyboard, useShareLink } from "./hooks";
+import {
+  type SharedInit,
+  useGlobalPaste,
+  usePlaybackTimer,
+  useReplayKeyboard,
+  useShareLink,
+} from "./hooks";
 import { SaveButton, ShareButton } from "./ShareSave";
 import { ParserReport } from "./ParserReport";
 import { PasteDialog } from "./PasteDialog";
@@ -42,7 +48,8 @@ function subscribeLog(f: () => void) {
   return () => logListeners.delete(f);
 }
 
-export function ReplayApp() {
+/** `shared`: the log of a short link (`/r/<id>`), fetched on the server. */
+export function ReplayApp({ shared }: { shared?: SharedInit } = {}) {
   const replay = usePlayback((st) => st.replay);
   const isSample = usePlayback((st) => !!st.source?.isSample);
   const sheetOpen = usePlayback((st) => st.sheet !== null);
@@ -56,7 +63,7 @@ export function ReplayApp() {
   useReplayKeyboard();
   useGlobalPaste();
   // Opens a #log= share link; with nothing loaded and no link, the paste dialog.
-  useShareLink();
+  useShareLink(shared);
 
   useEffect(() => {
     if (!replay) return;

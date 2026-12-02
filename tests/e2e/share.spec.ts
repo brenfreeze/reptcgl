@@ -47,11 +47,22 @@ test("save keeps the log in this browser and the home page reopens it", async ({
   await expect(page.getByTestId("saved-list")).toHaveCount(0);
 });
 
-test("a share link carries the whole log and opens the same game", async ({ page, browser }) => {
-  await load(page);
+// The e2e build has no database (Neon's variables can't be pulled locally), so Share falls back
+// to the long #log= link. The short /r/<id> path is covered by tests/share/api.test.ts.
+async function shareLink(page: Page): Promise<string> {
   await page.getByRole("button", { name: "Share link" }).click();
-  await expect(page).toHaveURL(/\/replay#log=v1\.[A-Za-z0-9_-]+$/);
-  const url = page.url();
+  const input = page.getByTestId("share-url"); // headless: clipboard blocked, shown to copy
+  await expect(input).toBeVisible();
+  return input.inputValue();
+}
+
+test("without the server, Share falls back to a link that carries the whole log", async ({
+  page,
+  browser,
+}) => {
+  await load(page);
+  const url = await shareLink(page);
+  expect(url).toMatch(/\/replay#log=v1\.[A-Za-z0-9_-]+$/);
   expect(url.length).toBeLessThan(3000);
 
   // A fresh browser context: nothing in memory or storage, only the link.
@@ -65,9 +76,22 @@ test("a share link carries the whole log and opens the same game", async ({ page
   await ctx.close();
 });
 
-test("loading another log drops the share fragment", async ({ page }) => {
+test("with clipboard access the link is copied", async ({ browser, baseURL }) => {
+  const ctx = await browser.newContext({ permissions: ["clipboard-read", "clipboard-write"] });
+  const page = await ctx.newPage();
   await load(page);
   await page.getByRole("button", { name: "Share link" }).click();
+  await expect(page.getByRole("status").filter({ hasText: /link copied/i })).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied.startsWith(`${baseURL}/`)).toBe(true);
+  await ctx.close();
+});
+
+test("loading another log takes the address bar back to /replay", async ({ page }) => {
+  await load(page);
+  const url = await shareLink(page);
+  await page.goto(url);
+  await expect(page.getByRole("region", { name: "Battle log" })).toBeVisible();
   await expect(page).toHaveURL(/#log=/);
   await page.getByRole("button", { name: "Paste a log" }).click();
   const dialog = page.getByRole("dialog", { name: "Paste a battle log" });
@@ -79,4 +103,12 @@ test("a damaged share link says so in the paste dialog", async ({ page }) => {
   await page.goto("/replay#log=v1.not-a-real-payload");
   const dialog = page.getByRole("dialog", { name: "Paste a battle log" });
   await expect(dialog.getByRole("alert")).toContainText("share link is damaged");
+});
+
+test("an unknown short link says so in the paste dialog", async ({ page }) => {
+  for (const id of ["abcdEFGH", "nope"]) {
+    await page.goto(`/r/${id}`);
+    const dialog = page.getByRole("dialog", { name: "Paste a battle log" });
+    await expect(dialog.getByRole("alert")).toContainText("doesn't exist");
+  }
 });
