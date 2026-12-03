@@ -1,6 +1,5 @@
 import type { CSSProperties } from "react";
 import type { Replay } from "@/lib/replay";
-import { CoinFace } from "./CoinFace";
 import { coinFlip } from "./view";
 import s from "./Coin.module.css";
 
@@ -19,12 +18,9 @@ export function CoinFlip({ replay, cursor }: { replay: Replay; cursor: number })
       <div className={s.toss}>
         <div className={s.rest}>
           <div className={s.coin} data-result={result ?? "none"} role="img" aria-label={label}>
-            <span className={`${s.face} ${s.front}`}>
-              <CoinFace kind={result ? "heads" : "none"} />
-            </span>
-            <span className={`${s.face} ${s.back}`}>
-              <CoinFace kind={result ? "tails" : "none"} />
-            </span>
+            {/* Faces are CSS backgrounds (public/coin-heads.webp, coin-tails.webp). */}
+            <span className={`${s.face} ${s.front}`} />
+            <span className={`${s.face} ${s.back}`} />
             {SLICE_INDEXES.map((i) => (
               <span key={i} className={s.slice} style={{ "--i": i } as CSSProperties} />
             ))}

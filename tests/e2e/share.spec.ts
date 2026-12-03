@@ -164,34 +164,39 @@ test("an unknown short link says so in the paste dialog", async ({ page }) => {
   }
 });
 
-test("a stored replay has link-preview tags and a generated image", async ({ page }) => {
+test("a stored replay has link-preview tags and a small, cacheable JPEG", async ({ page }) => {
   await load(page);
   await expect(page).toHaveURL(SHORT);
   const url = page.url();
-  // Crawlers get the metadata in the HTML (no streaming).
-  const html = await (
-    await page.request.get(url, { headers: { "user-agent": "Twitterbot/1.0" } })
-  ).text();
-  expect(html).toContain('<meta property="og:title" content="PedroMZFC vs brenfreeze"');
-  expect(html).toMatch(
-    /<meta property="og:description" content="brenfreeze wins in \d+ turns\. Best cards: Mega Lucario ex \(PedroMZFC\) and Dragapult ex \(brenfreeze\)\./,
-  );
-  expect(html).toContain('<meta name="twitter:card" content="summary_large_image"');
-  const image = /<meta property="og:image" content="[^"]*?(\/r\/\w+\/opengraph-image[^"]*)"/.exec(
-    html,
-  )?.[1];
+  // In <head> for every fetcher, not only known bots (Messenger and opengraph.xyz read <head>).
+  for (const ua of ["Twitterbot/1.0", "Mozilla/5.0 (Macintosh) Chrome/140 Safari/537.36"]) {
+    const html = await (await page.request.get(url, { headers: { "user-agent": ua } })).text();
+    const head = html.slice(0, html.indexOf("</head>"));
+    expect(head).toContain('<meta property="og:title" content="PedroMZFC vs brenfreeze"');
+    expect(head).toMatch(
+      /<meta property="og:description" content="brenfreeze wins in \d+ turns\. Best cards: Mega Lucario ex \(PedroMZFC\) and Dragapult ex \(brenfreeze\)\./,
+    );
+    expect(head).toContain('<meta name="twitter:card" content="summary_large_image"');
+    expect(head).toContain('<meta property="og:image:type" content="image/jpeg"');
+  }
+  const html = await (await page.request.get(url)).text();
+  const image = /<meta property="og:image" content="[^"]*?(\/r\/\w+\/og\.jpg)"/.exec(html)?.[1];
   expect(image).toBeTruthy();
-  const res = await page.request.get(image!.replace(/&amp;/g, "&"));
+  const res = await page.request.get(image!);
   expect(res.status()).toBe(200);
-  expect(res.headers()["content-type"]).toBe("image/png");
+  expect(res.headers()["content-type"]).toBe("image/jpeg");
+  expect(res.headers()["cache-control"]).toContain("s-maxage=");
+  const body = await res.body();
+  expect(body.subarray(0, 3)).toEqual(Buffer.from([0xff, 0xd8, 0xff])); // a JPEG
+  expect(body.length).toBeLessThan(400_000); // Messenger drops large previews
 });
 
 test("the home page has a site link preview", async ({ page }) => {
-  const html = await (
-    await page.request.get("/", { headers: { "user-agent": "Twitterbot/1.0" } })
-  ).text();
-  expect(html).toContain('<meta property="og:site_name" content="reptcgl"');
-  const res = await page.request.get("/opengraph-image");
+  const html = await (await page.request.get("/")).text();
+  const head = html.slice(0, html.indexOf("</head>"));
+  expect(head).toContain('<meta property="og:site_name" content="reptcgl"');
+  expect(head).toMatch(/<meta property="og:image" content="[^"]*\/og\.jpg"/);
+  const res = await page.request.get("/og.jpg");
   expect(res.status()).toBe(200);
-  expect(res.headers()["content-type"]).toBe("image/png");
+  expect(res.headers()["content-type"]).toBe("image/jpeg");
 });

@@ -3,9 +3,14 @@
 //
 // The match image puts each player's best performing card on their half of a slanted split, with
 // "VS" between them. Unlike the rest of the app, this fetches card art on the server and draws it
-// into a new PNG served from our domain: the one exception to "card art is never downloaded or
+// into a new image served from our domain: the one exception to "card art is never downloaded or
 // re-hosted" (CLAUDE.md), made for link previews.
+//
+// Served as JPEG (~150 KB; the PNG next/og makes is ~750 KB): Messenger and WhatsApp drop previews
+// whose image is large or slow, while Facebook posts tolerate them.
+import jpeg from "jpeg-js";
 import { ImageResponse } from "next/og";
+import { PNG } from "pngjs";
 import type { ShareSummary, SummaryCard } from "./summary";
 
 export const OG_SIZE = { width: 1200, height: 630 };
@@ -54,12 +59,19 @@ async function artBytes(url: string | null): Promise<ArrayBuffer | null> {
   }
 }
 
-async function render(node: React.ReactElement): Promise<ImageResponse> {
+/** next/og's PNG re-encoded as JPEG. The image is opaque, so dropping alpha changes nothing. */
+export function pngToJpeg(png: ArrayBuffer | Uint8Array, quality = 82): Uint8Array {
+  const { data, width, height } = PNG.sync.read(Buffer.from(png as ArrayBuffer));
+  return new Uint8Array(jpeg.encode({ data, width, height }, quality).data);
+}
+
+async function render(node: React.ReactElement): Promise<Uint8Array> {
   const font = await displayFont();
-  return new ImageResponse(node, {
+  const png = await new ImageResponse(node, {
     ...OG_SIZE,
     ...(font ? { fonts: [{ name: "Saira", data: font, weight: 700, style: "normal" }] } : {}),
-  });
+  }).arrayBuffer();
+  return pngToJpeg(png);
 }
 
 const cut = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
@@ -217,11 +229,17 @@ function Brand() {
 
 // --- Images ----------------------------------------------------------------------------------
 
-/** A stored replay: both best performing cards, slanted apart, "VS" in the middle. */
-export async function matchImage(s: ShareSummary): Promise<ImageResponse> {
+/**
+ * A stored replay: both best performing cards, slanted apart, "VS" in the middle. `complete` is
+ * false when a card's art was missing or didn't load (worth drawing again later).
+ */
+export async function matchImage(
+  s: ShareSummary,
+): Promise<{ jpeg: Uint8Array; complete: boolean }> {
   const [a, b] = await Promise.all(s.best.map((c) => artBytes(c?.art ?? null)));
+  const complete = s.best.every((c, i) => !c || (i === 0 ? a : b));
   const [p1, p2] = s.players;
-  return render(
+  const jpeg = await render(
     <div
       style={{
         display: "flex",
@@ -248,10 +266,11 @@ export async function matchImage(s: ShareSummary): Promise<ImageResponse> {
       </div>
     </div>,
   );
+  return { jpeg, complete };
 }
 
 /** The site (home page, and a replay that doesn't exist). */
-export function siteImage(): Promise<ImageResponse> {
+export function siteImage(): Promise<Uint8Array> {
   return render(
     <div
       style={{

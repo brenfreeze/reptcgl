@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { ReplayApp } from "@/components/replay/ReplayApp";
 import { sharedLog, shareSummary } from "@/lib/share/summary";
 
-/** Title, description and link preview for a stored replay (the image is opengraph-image.tsx). */
+/** Title, description and link preview for a stored replay (the image is og.jpg/route.ts). */
 export async function generateMetadata({ params }: PageProps<"/r/[id]">): Promise<Metadata> {
   const { id } = await params;
   const s = await shareSummary(id);
@@ -13,12 +13,28 @@ export async function generateMetadata({ params }: PageProps<"/r/[id]">): Promis
   const result = s.winner ? `${s.winner} wins in ${s.turns} turns.` : `${s.turns} turns.`;
   const best = s.best.flatMap((b) => (b ? [`${b.pokemon} (${b.player})`] : [])).join(" and ");
   const description = `${result}${best ? ` Best cards: ${best}.` : ""} Replay the Pokémon TCG Live match step by step.`;
+  // A JPEG route with CDN caching (og.jpg/route.ts), not opengraph-image: Messenger needs it small
+  // and fast.
+  const image = {
+    url: `/r/${id}/og.jpg`,
+    width: 1200,
+    height: 630,
+    type: "image/jpeg",
+    alt: `${title}: each player's best performing card`,
+  };
   return {
     title: `${title} · reptcgl`,
     description,
     alternates: { canonical: `/r/${id}` },
-    openGraph: { title, description, url: `/r/${id}`, type: "website", siteName: "reptcgl" },
-    twitter: { card: "summary_large_image", title, description },
+    openGraph: {
+      title,
+      description,
+      url: `/r/${id}`,
+      type: "website",
+      siteName: "reptcgl",
+      images: [image],
+    },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }
 

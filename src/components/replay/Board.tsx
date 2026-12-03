@@ -5,6 +5,7 @@ import { CaptionBar, CenterRail } from "./CenterRail";
 import { CoinFlip } from "./CoinFlip";
 import { PlayerSide } from "./PlayerSide";
 import { StadiumMat } from "./StadiumMat";
+import { TurnGlow, TurnSwoosh } from "./TurnLight";
 import { sides } from "./view";
 import s from "./Board.module.css";
 
@@ -19,7 +20,8 @@ export function Board() {
   const [top, bottom] = sides(replay, flipped);
   return (
     <div className={s.board}>
-      <StadiumMat replay={replay} stadium={step.state.stadium} />
+      <StadiumMat stadium={step.state.stadium} />
+      <TurnGlow replay={replay} step={step} top={top} bottom={bottom} />
       <PlayerSide
         replay={replay}
         state={step.state}
@@ -29,6 +31,7 @@ export function Board() {
       />
       <CenterRail replay={replay} step={step} />
       <CoinFlip key={cursor} replay={replay} cursor={cursor} />
+      <TurnSwoosh key={`swoosh-${cursor}`} replay={replay} step={step} top={top} />
       <PlayerSide
         replay={replay}
         state={step.state}

@@ -3,6 +3,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
+  // Metadata always in <head>, never streamed into <body>. Link-preview fetchers that Next doesn't
+  // recognise as bots (Messenger, opengraph.xyz) only read <head>; the metadata is cached anyway.
+  htmlLimitedBots: /.*/,
   partialPrefetching: true,
   images: {
     remotePatterns: [

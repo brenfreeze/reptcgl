@@ -25,14 +25,29 @@ const site = process.env.VERCEL_PROJECT_PRODUCTION_URL
   ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
   : "http://localhost:3000";
 
+const SITE_IMAGE = {
+  url: "/og.jpg",
+  width: 1200,
+  height: 630,
+  type: "image/jpeg",
+  alt: "reptcgl: replay your Pokémon TCG Live matches",
+};
+
 const description = "Paste a Pokémon TCG Live battle log and replay the match step by step.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site),
   title: "reptcgl",
   description,
-  openGraph: { title: "reptcgl", description, siteName: "reptcgl", type: "website", url: "/" },
-  twitter: { card: "summary_large_image", title: "reptcgl", description },
+  openGraph: {
+    title: "reptcgl",
+    description,
+    siteName: "reptcgl",
+    type: "website",
+    url: "/",
+    images: [SITE_IMAGE],
+  },
+  twitter: { card: "summary_large_image", title: "reptcgl", description, images: [SITE_IMAGE] },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

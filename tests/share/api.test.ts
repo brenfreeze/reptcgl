@@ -8,7 +8,7 @@ vi.mock("@/lib/share/store", async (orig) => ({
   ...(await orig<typeof import("@/lib/share/store")>()),
   createShare: (text: string, players: [string, string]) => createShare(text, players),
 }));
-vi.mock("@vercel/functions", () => ({ metric: vi.fn() }));
+vi.mock("@vercel/functions", () => ({ metric: vi.fn(), waitUntil: vi.fn() }));
 
 const { POST } = await import("@/app/api/share/route");
 const { logHash, newShareId, readShare, SHARE_ID } = await import("@/lib/share/store");
@@ -79,5 +79,23 @@ describe("POST /api/share", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const res = await post({ payload: await encodeLog(LOG) });
     expect(res.status).toBe(500);
+  });
+});
+
+describe("link preview pre-warm", () => {
+  it("asks for the new replay's preview image in the background", async () => {
+    const { waitUntil } = await import("@vercel/functions");
+    vi.stubEnv("DATABASE_URL", "postgres://test");
+    createShare.mockResolvedValue("AbCd1234");
+    const fetchMock = vi.fn<(url: string | URL) => Promise<Response>>(() =>
+      Promise.resolve(new Response("x")),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const res = await post({ payload: await encodeLog(LOG) });
+    expect(res.status).toBe(201);
+    expect(waitUntil).toHaveBeenCalled();
+    expect(String(fetchMock.mock.calls.at(-1)?.[0])).toBe("http://x/r/AbCd1234/og.jpg");
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 });

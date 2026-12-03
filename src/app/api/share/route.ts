@@ -1,4 +1,4 @@
-import { metric } from "@vercel/functions";
+import { metric, waitUntil } from "@vercel/functions";
 import { z } from "zod";
 import { isParseError, parseReplay } from "@/lib/replay";
 import { decodeLog } from "@/lib/share/link";
@@ -41,6 +41,12 @@ export async function POST(request: Request): Promise<Response> {
   }
   try {
     const id = await createShare(text, replay.players);
+    // Draw its link preview now, in the background, so the first share's preview is instant.
+    waitUntil(
+      fetch(new URL(`/r/${id}/og.jpg`, request.url))
+        .then((r) => r.arrayBuffer())
+        .catch(() => undefined),
+    );
     return done("success", Response.json({ id }, { status: 201 }));
   } catch (e) {
     console.error("share: insert failed", e);

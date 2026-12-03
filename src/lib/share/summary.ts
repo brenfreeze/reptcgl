@@ -21,7 +21,7 @@ export interface SummaryCard {
   pokemon: string;
   /** "6 Prize cards · 3 KOs · 470 damage" */
   line: string;
-  /** PNG art for the share image (TCGdex serves the same art as .png), or null. */
+  /** JPEG/PNG art for the share image (see jpegArt), or null. */
   art: string | null;
 }
 
@@ -33,9 +33,12 @@ export interface ShareSummary {
   best: [SummaryCard | null, SummaryCard | null];
 }
 
-/** The image renderer (Satori) reads PNG and JPEG, not WebP: TCGdex has the same art as .png. */
-export const pngArt = (img: CardImage): string =>
-  img.source === "tcgdex" ? img.high.replace(/\.webp$/, ".png") : img.high;
+/**
+ * The image renderer (Satori) reads PNG and JPEG, not WebP. TCGdex serves the same art as .jpg
+ * (~120 KB, against ~300 KB as .png), which keeps the preview quick to draw.
+ */
+export const jpegArt = (img: CardImage): string =>
+  img.source === "tcgdex" ? img.high.replace(/\.webp$/, ".jpg") : img.high;
 
 /** Players, result and best cards of a stored replay; null when there is none. */
 export async function shareSummary(id: string): Promise<ShareSummary | null> {
@@ -60,7 +63,7 @@ export async function shareSummary(id: string): Promise<ShareSummary | null> {
         player: b.player,
         pokemon: b.pokemon,
         line: bestCardLine(b),
-        art: img && pngArt(img),
+        art: img && jpegArt(img),
       };
     }),
   );

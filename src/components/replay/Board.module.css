@@ -716,8 +716,8 @@
     gap: 6px;
   }
 }
-/* A Stadium in play: its art faint and blurred across the table, and an edge glow in the colour
-   of the player who played it (StadiumMat). */
+/* A Stadium in play: its art faint and blurred across the table, and a neutral gold edge (not a
+   player's colour, which the turn glow uses: TurnLight.tsx). */
 .stadiumMat {
   position: absolute;
   inset: 0;
@@ -725,9 +725,10 @@
   border-radius: inherit;
   overflow: hidden;
   pointer-events: none;
+  --stadium-edge: 214 168 60;
   box-shadow:
-    inset 0 0 0 2px color-mix(in srgb, var(--pc) 55%, transparent),
-    inset 0 0 56px color-mix(in srgb, var(--pc) 30%, transparent);
+    inset 0 0 0 2px rgb(var(--stadium-edge) / 0.5),
+    inset 0 0 48px rgb(var(--stadium-edge) / 0.22);
   animation: matIn 0.5s ease-out both;
 }
 /* The card's illustration box on a current-frame Trainer card (600×825 art from TCGdex): 4.7%–94.8%
@@ -827,4 +828,125 @@
   background-image:
     url("https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/4f7705ec-8c49-4eed-a56e-c21f3985254c/dah43cy-a8e121cb-934a-40f6-97c7-fa2d77130dd5.png/v1/fill/w_240,h_333/pokemon_card_backside_in_high_resolution_by_atomicmonkeytcg_dah43cy-fullview.png?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9MTQyMCIsInBhdGgiOiIvZi80Zjc3MDVlYy04YzQ5LTRlZWQtYTU2ZS1jMjFmMzk4NTI1NGMvZGFoNDNjeS1hOGUxMjFjYi05MzRhLTQwZjYtOTdjNy1mYTJkNzcxMzBkZDUucG5nIiwid2lkdGgiOiI8PTEwMjQifV1dLCJhdWQiOlsidXJuOnNlcnZpY2U6aW1hZ2Uub3BlcmF0aW9ucyJdfQ.364HskpTM11MwvEzmMXHqIkEbcA318yjhAaLQ9LsH0E"),
     url("/card-back.svg");
+}
+
+/* Whose turn it is (TurnLight.tsx). A soft glow in the on-turn player's colour rises from their
+   edge of the table; when the turn passes it crossfades to the other side. Under the Stadium mat's
+   art and everything else (z-index -1, like the mat). */
+.turnGlow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  --glow: color-mix(in srgb, var(--pc) var(--turn-glow-strength, 16%), transparent);
+}
+.turnGlow[data-side="bottom"] {
+  background:
+    linear-gradient(to top, color-mix(in srgb, var(--pc) 55%, transparent) 0 2px, transparent 2px),
+    linear-gradient(to top, var(--glow), transparent 55%);
+}
+.turnGlow[data-side="top"] {
+  background:
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--pc) 55%, transparent) 0 2px,
+      transparent 2px
+    ),
+    linear-gradient(to bottom, var(--glow), transparent 55%);
+}
+.turnGlow[data-on="true"] {
+  opacity: 1;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .board {
+    --turn-glow-strength: 28%;
+    --swoosh-edge: 40%;
+    --swoosh-core: 60%;
+  }
+}
+:root[data-theme="dark"] .board {
+  --turn-glow-strength: 28%;
+  --swoosh-edge: 40%;
+  --swoosh-core: 60%;
+}
+
+/* Turn start: a soft band in the new player's colour sweeps across the table toward their side.
+   Over the cards (below the coin) but faint and quick (650ms), and never interactive. */
+.turnSwoosh {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+.turnSwooshBand {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  top: 0;
+  height: 40%; /* the table is 2.5 bands tall */
+  skew: 0 -4deg;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--pc) var(--swoosh-edge, 22%), transparent) 30%,
+    color-mix(in srgb, #fff 30%, var(--pc) var(--swoosh-core, 30%)) 50%,
+    color-mix(in srgb, var(--pc) var(--swoosh-edge, 22%), transparent) 70%,
+    transparent
+  );
+  filter: blur(6px);
+  animation: swooshDown 0.65s cubic-bezier(0.45, 0, 0.25, 1) both;
+}
+/* The band's leading edge is the bright one: toward the side it's heading for. */
+.turnSwoosh[data-to="bottom"] .turnSwooshBand {
+  mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.35), #000);
+}
+.turnSwoosh[data-to="top"] .turnSwooshBand {
+  mask-image: linear-gradient(to top, rgb(0 0 0 / 0.35), #000);
+  skew: 0 4deg;
+  animation-name: swooshUp;
+}
+@keyframes swooshDown {
+  from {
+    translate: 0 -100%;
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  to {
+    translate: 0 250%;
+    opacity: 0;
+  }
+}
+@keyframes swooshUp {
+  from {
+    translate: 0 250%;
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  to {
+    translate: 0 -100%;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .turnSwoosh {
+    display: none;
+  }
+  .turnGlow {
+    transition: none;
+  }
 }

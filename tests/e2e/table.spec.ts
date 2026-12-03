@@ -483,3 +483,38 @@ test("dragging the seekbar doesn't select its turn labels", async ({ page }) => 
   await page.mouse.up();
   expect(await page.evaluate(() => String(window.getSelection()))).toBe("");
 });
+
+test("the table glows on the side whose turn it is", async ({ page }) => {
+  await load(page);
+  const glow = (side: string) => page.locator(`[data-testid="turn-glow"][data-side="${side}"]`);
+  // Setup: nobody's turn.
+  await row(page, 0).click();
+  await expect(glow("top")).toHaveAttribute("data-on", "false");
+  await expect(glow("bottom")).toHaveAttribute("data-on", "false");
+  // The log owner (brenfreeze) sits at the bottom.
+  const mine = steps.findIndex((x) => x.state.turn.player === "brenfreeze");
+  await row(page, mine).click();
+  await expect(glow("bottom")).toHaveAttribute("data-on", "true");
+  await expect(glow("top")).toHaveAttribute("data-on", "false");
+  const theirs = steps.findIndex((x) => x.state.turn.player === "PedroMZFC");
+  await row(page, theirs).click();
+  await expect(glow("top")).toHaveAttribute("data-on", "true");
+  await expect(glow("bottom")).toHaveAttribute("data-on", "false");
+});
+
+test("a turn start swooshes toward the player whose turn begins", async ({ page }) => {
+  await load(page);
+  const start = (who: string) =>
+    steps.findIndex((x) => x.action.type === "turnStart" && x.action.player === who);
+  await row(page, start("PedroMZFC")).click();
+  const swoosh = page.getByTestId("turn-swoosh");
+  await expect(swoosh).toHaveAttribute("data-to", "top");
+  expect(await swoosh.locator("div").evaluate((e) => getComputedStyle(e).animationName)).toMatch(
+    /swooshUp/,
+  );
+  await row(page, start("brenfreeze")).click();
+  await expect(swoosh).toHaveAttribute("data-to", "bottom");
+  // Only on the turn-start step itself.
+  await page.keyboard.press("ArrowRight");
+  await expect(swoosh).toHaveCount(0);
+});
